@@ -1,0 +1,22 @@
+.cover {
+  position: fixed;
+  inset: 0;
+  z-index: 999; /* directly beneath the loader */
+  background: #0c0d1b;
+  transition: opacity 1.2s ease-in-out;
+}
+
+.cover[data-ended="true"] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+html:has(.cover[data-ended="false"]) {
+  overflow: clip;
+}
+
+.video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
