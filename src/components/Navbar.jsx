@@ -29,22 +29,25 @@ export default function Navbar({
   const motionBtnRef = useRef(null);
   const lastScrollY = useRef(0);
 
-  // Sync Motion preference from OS & localStorage after mount (SSR-safe)
+  // Sync Motion preference from OS & localStorage after mount (SSR & React 19 lint-safe)
   useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem("xenia-motion");
-      if (saved === "off") {
-        setMotionEnabled(false);
-      } else if (
-        saved !== "on" &&
-        window.matchMedia &&
-        window.matchMedia("(prefers-reduced-motion: reduce)").matches
-      ) {
-        setMotionEnabled(false);
+    const rafId = window.requestAnimationFrame(() => {
+      try {
+        const saved = window.localStorage.getItem("xenia-motion");
+        if (saved === "off") {
+          setMotionEnabled(false);
+        } else if (
+          saved !== "on" &&
+          window.matchMedia &&
+          window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ) {
+          setMotionEnabled(false);
+        }
+      } catch {
+        // Ignore storage access errors in private browsing
       }
-    } catch {
-      // Ignore storage access errors in private browsing
-    }
+    });
+    return () => window.cancelAnimationFrame(rafId);
   }, []);
 
   const handleToggleMotion = () => {
