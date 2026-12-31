@@ -1,0 +1,616 @@
+/* ==========================================================================
+   XENIA'27 — Navbar (Next.js CSS Module)
+   60/40 menu layout, 2-bar hamburger, hide-on-scroll, Barlow fonts,
+   z-index 100 (menu) / 110 (navbar). Zero unused rules, zero global leaks.
+   ========================================================================== */
+
+.navbar,
+.menu {
+  /* Theme tokens — swap hex values here if your PRD specifies different ones */
+  --xenia-bg-deep: #07040f;
+  --xenia-bg-panel: rgba(9, 5, 19, 0.94);
+  --xenia-border: rgba(255, 255, 255, 0.12);
+  --xenia-border-accent: rgba(255, 46, 147, 0.45);
+
+  --xenia-text-primary: #f8f5ff;
+  --xenia-text-secondary: rgba(248, 245, 255, 0.68);
+  --xenia-text-muted: rgba(248, 245, 255, 0.42);
+
+  --xenia-blue: #2f5bff;
+  --xenia-violet: #9333ea;
+  --xenia-pink: #ff2e93;
+  --xenia-orange: #ff7a2f;
+  --xenia-gold: #ffd166;
+
+  --xenia-gradient: linear-gradient(
+    180deg,
+    var(--xenia-blue) 0%,
+    var(--xenia-violet) 30%,
+    var(--xenia-pink) 58%,
+    var(--xenia-orange) 82%,
+    var(--xenia-gold) 100%
+  );
+  --xenia-gradient-h: linear-gradient(
+    90deg,
+    var(--xenia-blue) 0%,
+    var(--xenia-pink) 48%,
+    var(--xenia-orange) 80%,
+    var(--xenia-gold) 100%
+  );
+
+  --xenia-font-display: 'Barlow Condensed', system-ui, sans-serif;
+  --xenia-font-sans: 'Barlow', system-ui, -apple-system, sans-serif;
+
+  --xenia-nav-height: clamp(4.5rem, 8vw, 6.25rem);
+  --xenia-pad-x: clamp(1.25rem, 4.5vw, 4rem);
+  --xenia-ease-cinematic: cubic-bezier(0.76, 0, 0.24, 1);
+  --xenia-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  box-sizing: border-box;
+}
+
+.navbar *,
+.menu * {
+  box-sizing: border-box;
+}
+
+/* --------------------------------------------------------------------------
+   Skip to content link (keyboard accessible)
+   -------------------------------------------------------------------------- */
+.skipLink {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 120;
+  padding: 0.65rem 1.1rem;
+  border-radius: 999px;
+  background: #ff2e93;
+  color: #ffffff;
+  font-family: 'Barlow', system-ui, sans-serif;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transform: translateY(-200%);
+  transition: transform 0.2s ease;
+}
+
+.skipLink:focus {
+  transform: translateY(0);
+  outline: 2px solid #ffd166;
+  outline-offset: 2px;
+}
+
+/* --------------------------------------------------------------------------
+   Fixed Transparent Top Bar (z-index: 110)
+   -------------------------------------------------------------------------- */
+.navbar {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 110;
+  height: var(--xenia-nav-height);
+  padding-inline: var(--xenia-pad-x);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: transparent;
+  pointer-events: none;
+  transform: translateY(0);
+  transition: transform 0.38s var(--xenia-ease-out);
+}
+
+.navbarHidden {
+  transform: translateY(-100%);
+}
+
+.logo,
+.toggle {
+  pointer-events: auto;
+}
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  outline: none;
+  transition: transform 0.3s var(--xenia-ease-out);
+}
+
+.logo:hover {
+  transform: translateY(-2px) scale(1.02);
+}
+
+.logo:focus-visible {
+  outline: none;
+}
+
+.logo:focus-visible .wordmark,
+.logo:hover .wordmark {
+  filter: drop-shadow(0 4px 18px rgba(255, 46, 147, 0.62))
+    drop-shadow(0 0 2px rgba(255, 209, 102, 0.72));
+}
+
+.logoImg {
+  height: clamp(2.1rem, 3.6vw, 2.85rem);
+  width: auto;
+  display: block;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 14px rgba(255, 46, 147, 0.32));
+}
+
+.wordmark {
+  display: inline-flex;
+  align-items: baseline;
+  font-family: var(--xenia-font-display);
+  font-weight: 800;
+  font-style: italic;
+  font-size: clamp(1.75rem, 3vw, 2.45rem);
+  line-height: 0.9;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  background: var(--xenia-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 12px rgba(255, 46, 147, 0.38));
+  user-select: none;
+  padding-right: 0.12em;
+}
+
+.wordmarkYear {
+  font-size: 0.92em;
+  letter-spacing: -0.01em;
+}
+
+/* 2-bar Hamburger Toggle */
+.toggle {
+  position: relative;
+  width: 3rem;
+  height: 3rem;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  cursor: pointer;
+  color: var(--xenia-text-primary);
+  transition:
+    background-color 0.3s ease,
+    border-color 0.3s ease,
+    transform 0.3s var(--xenia-ease-out),
+    box-shadow 0.3s ease;
+}
+
+.toggle:hover {
+  background-color: rgba(255, 255, 255, 0.09);
+  border-color: rgba(255, 255, 255, 0.22);
+  box-shadow: 0 0 22px rgba(255, 46, 147, 0.28);
+}
+
+.toggle:active {
+  transform: scale(0.94);
+}
+
+.toggle:focus-visible {
+  outline: none;
+  box-shadow: 0 0 18px rgba(255, 46, 147, 0.4);
+}
+
+.toggleBox {
+  position: relative;
+  width: 26px;
+  height: 10px;
+  display: block;
+}
+
+.bar {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--xenia-text-primary);
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+  transform-origin: center;
+  transition:
+    transform 0.42s var(--xenia-ease-cinematic),
+    background-color 0.3s ease;
+}
+
+.bar:nth-child(1) {
+  top: 0;
+}
+
+.bar:nth-child(2) {
+  bottom: 0;
+}
+
+.toggle:hover .bar {
+  background: var(--xenia-pink);
+}
+
+.toggle[aria-expanded='true'] .bar:nth-child(1) {
+  top: 4px;
+  transform: rotate(45deg);
+}
+
+.toggle[aria-expanded='true'] .bar:nth-child(2) {
+  bottom: 4px;
+  transform: rotate(-45deg);
+}
+
+/* --------------------------------------------------------------------------
+   Full-Screen Navigation Overlay (z-index: 100, 60/40 Split Layout)
+   -------------------------------------------------------------------------- */
+.menu {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  height: 100vh;
+  height: 100dvh;
+  display: grid;
+  grid-template-rows: var(--xenia-nav-height) minmax(0, 1fr);
+  background: var(--xenia-bg-deep);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  clip-path: inset(0 0 100% 0);
+  transition:
+    clip-path 0.6s var(--xenia-ease-cinematic),
+    opacity 0.4s ease,
+    visibility 0s linear 0.6s;
+  overflow: hidden;
+}
+
+.menuOpen {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  clip-path: inset(0 0 0 0);
+  transition:
+    clip-path 0.6s var(--xenia-ease-cinematic),
+    opacity 0.3s ease,
+    visibility 0s linear 0s;
+}
+
+/* Background image layer rendered via next/image */
+.menuBg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.menuBgScrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 80% 20%, rgba(255, 46, 147, 0.16), transparent 46%),
+    linear-gradient(
+      135deg,
+      rgba(7, 4, 15, 0.9) 0%,
+      rgba(16, 7, 34, 0.78) 52%,
+      rgba(7, 4, 15, 0.92) 100%
+    );
+  backdrop-filter: blur(18px) saturate(125%);
+  -webkit-backdrop-filter: blur(18px) saturate(125%);
+}
+
+.divider {
+  grid-row: 1;
+  align-self: end;
+  margin-inline: var(--xenia-pad-x);
+  height: 1px;
+  position: relative;
+  z-index: 2;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.12) 0%,
+    rgba(255, 46, 147, 0.4) 50%,
+    rgba(255, 255, 255, 0.08) 100%
+  );
+}
+
+/* Menu Content Grid: top-aligned links + bottom full-width Motion bar */
+.body {
+  grid-row: 2;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-template-rows: 1fr auto;
+  align-items: start;
+  gap: clamp(2rem, 4vh, 3rem);
+  padding: clamp(1.5rem, 4vh, 2.75rem) var(--xenia-pad-x) calc(clamp(1.5rem, 3.5vh, 2.25rem) + env(safe-area-inset-bottom));
+  width: 100%;
+  max-width: 1600px;
+  margin-inline: auto;
+  position: relative;
+  z-index: 2;
+}
+
+/* Navigation links — top-aligned */
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  max-width: 60%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+
+.item {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 0.5s var(--xenia-ease-out),
+    transform 0.55s var(--xenia-ease-cinematic);
+}
+
+.item:first-child {
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.menuOpen .item {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.menuOpen .item:nth-child(1) { transition-delay: 0.1s; }
+.menuOpen .item:nth-child(2) { transition-delay: 0.16s; }
+.menuOpen .item:nth-child(3) { transition-delay: 0.22s; }
+
+.link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  width: 100%;
+  padding: clamp(0.85rem, 2.2vh, 1.45rem) 0.5rem;
+  text-decoration: none;
+  color: var(--xenia-text-primary);
+  font-family: var(--xenia-font-display);
+  font-weight: 800;
+  font-size: clamp(2.5rem, 6vw, 4.75rem);
+  line-height: 0.96;
+  letter-spacing: 0.015em;
+  text-transform: uppercase;
+  transition:
+    transform 0.35s var(--xenia-ease-out),
+    opacity 0.3s ease;
+}
+
+.linkLeft {
+  display: flex;
+  align-items: baseline;
+  gap: clamp(0.85rem, 2vw, 1.75rem);
+}
+
+.index {
+  font-family: var(--xenia-font-sans);
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: var(--xenia-text-muted);
+  transition: color 0.3s ease;
+}
+
+.label {
+  display: inline-block;
+}
+
+.arrow {
+  width: 1.2rem;
+  height: 1.2rem;
+  opacity: 0.35;
+  transform: translateX(-6px);
+  transition:
+    opacity 0.3s ease,
+    transform 0.35s var(--xenia-ease-out),
+    color 0.3s ease;
+}
+
+.list:hover .link:not(:hover) {
+  opacity: 0.42;
+}
+
+.link:hover,
+.link:focus-visible,
+.linkActive {
+  outline: none;
+  transform: translateX(10px);
+}
+
+.link:hover .label,
+.link:focus-visible .label {
+  background: var(--xenia-gradient-h);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.link:hover .index,
+.link:focus-visible .index,
+.linkActive .index {
+  color: var(--xenia-gold);
+}
+
+.link:hover .arrow,
+.link:focus-visible .arrow {
+  opacity: 1;
+  transform: translateX(0);
+  color: var(--xenia-pink);
+}
+
+/* Full-width bottom Motion toggle bar */
+.controls {
+  grid-row: 2;
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  padding: 1.35rem 0 0;
+  border: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 0;
+  background: transparent;
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 0.5s var(--xenia-ease-out) 0.2s,
+    transform 0.5s var(--xenia-ease-out) 0.2s;
+}
+
+.menuOpen .controls {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.controlsLabel {
+  margin: 0;
+  font-family: var(--xenia-font-sans);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--xenia-gold);
+}
+
+.controlsDesc {
+  margin: 0;
+  margin-right: auto;
+  font-family: var(--xenia-font-sans);
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: var(--xenia-text-secondary);
+}
+
+.motionToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.65rem 1.15rem;
+  border-radius: 999px;
+  border: 1px solid var(--xenia-border);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--xenia-text-primary);
+  font-family: var(--xenia-font-sans);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 0.25s ease, background-color 0.25s ease;
+}
+
+.motionToggle:hover,
+.motionToggle:focus-visible {
+  outline: none;
+  border-color: var(--xenia-border-accent);
+  background: rgba(255, 46, 147, 0.12);
+}
+
+.motionTrack {
+  position: relative;
+  width: 2.25rem;
+  height: 1.25rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  transition: background-color 0.25s ease;
+}
+
+.motionTrackActive {
+  background: var(--xenia-pink);
+}
+
+.motionThumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: calc(1.25rem - 4px);
+  height: calc(1.25rem - 4px);
+  border-radius: 50%;
+  background: #ffffff;
+  transition: transform 0.25s var(--xenia-ease-out);
+}
+
+.motionTrackActive .motionThumb {
+  transform: translateX(1rem);
+}
+
+/* Reduced motion mode (via Motion toggle or OS setting) */
+.reducedMotion,
+.reducedMotion *,
+.reducedMotion *::before,
+.reducedMotion *::after {
+  animation: none !important;
+  transition-duration: 0.01ms !important;
+  transition-delay: 0ms !important;
+}
+
+/* --------------------------------------------------------------------------
+   Responsive Breakpoints
+   -------------------------------------------------------------------------- */
+@media (max-width: 900px) {
+  .list {
+    max-width: 100%;
+  }
+
+  .controlsDesc {
+    margin-right: 0;
+    width: 100%;
+    order: 3;
+  }
+}
+
+@media (max-width: 600px) {
+  .navbar {
+    padding-top: env(safe-area-inset-top);
+  }
+
+  .toggle {
+    width: 2.75rem;
+    height: 2.75rem;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .link {
+    font-size: clamp(2.1rem, 10vw, 3rem);
+    padding-block: 0.78rem;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .body {
+    padding-bottom: calc(1.75rem + env(safe-area-inset-bottom));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navbar,
+  .menu,
+  .item,
+  .controls,
+  .bar,
+  .toggle,
+  .link,
+  .arrow,
+  .motionThumb {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+}
