@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import styles from "./Navbar.module.css";
 
 const NAV_ITEMS = [
@@ -15,10 +16,12 @@ export default function Navbar({
   logoSrc,
   logoAlt = "XENIA'27",
   homeHref = "/",
-  activeHref = "/",
+  activeHref,
   skipHref = "#main-content",
   items = NAV_ITEMS,
 }) {
+  const pathname = usePathname();
+  const currentHref = activeHref ?? pathname;
   const [isOpen, setIsOpen] = useState(false);
   const [isHidden, setIsHidden] = useState(false);
   const [motionEnabled, setMotionEnabled] = useState(true);
@@ -215,7 +218,7 @@ export default function Navbar({
           {/* Left 60%: Navigation Links */}
           <ul className={styles.list}>
             {items.map((item, idx) => {
-              const isActive = item.href === activeHref;
+              const isActive = item.href === currentHref;
               return (
                 <li key={item.id} className={styles.item}>
                   <Link
