@@ -1,3 +1,21 @@
+/* Force dark autofill across Chrome, Edge, and Safari */
+input {
+  color-scheme: dark;
+}
+
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active,
+input:autofill {
+  -webkit-text-fill-color: #ffffff !important;
+  color: #ffffff !important;
+  caret-color: #ffffff !important;
+  box-shadow: 0 0 0 1000px #0d0e1c inset !important;
+  -webkit-box-shadow: 0 0 0 1000px #0d0e1c inset !important;
+  transition: background-color 9999s ease-in-out 0s !important;
+}
+
 @import "tailwindcss";
 
 :root {

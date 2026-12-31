@@ -1,4 +1,55 @@
 /* ─── LOGO BADGE (TOP-LEFT) ─── */
+/* Password Strength Bar */
+.strengthWrap {
+  margin-top: 8px;
+  width: 100%;
+}
+
+.strengthBars {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.strengthSeg {
+  display: block;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  transition: background 0.25s ease, box-shadow 0.25s ease;
+}
+
+.lvl1 { background: #ff2a6d; box-shadow: 0 0 10px rgba(255, 42, 109, 0.85); }
+.lvl2 { background: #ff9f1c; box-shadow: 0 0 10px rgba(255, 159, 28, 0.85); }
+.lvl3 { background: #a874ff; box-shadow: 0 0 10px rgba(168, 116, 255, 0.9); }
+.lvl4 { background: #7cff4f; box-shadow: 0 0 12px rgba(124, 255, 79, 0.95); }
+
+.strengthMeta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.strengthText {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.strengthTag {
+  font-size: 11px;
+  font-weight: 700;
+  font-family: monospace;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.lvl1Text { color: #ff2a6d; text-shadow: 0 0 8px rgba(255, 42, 109, 0.6); }
+.lvl2Text { color: #ff9f1c; text-shadow: 0 0 8px rgba(255, 159, 28, 0.6); }
+.lvl3Text { color: #a874ff; text-shadow: 0 0 8px rgba(168, 116, 255, 0.65); }
+.lvl4Text { color: #7cff4f; text-shadow: 0 0 10px rgba(124, 255, 79, 0.75); }
+
 .logoBadge {
   position: absolute;
   top: 20px;
@@ -564,4 +615,82 @@
   .mascotImg {
     transition: none;
   }
+  .strengthMeta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.strengthTag {
+  font-size: 11px;
+  font-weight: 700;
+  font-family: monospace;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.lvl1Text { color: #ff2a6d; text-shadow: 0 0 8px rgba(255, 42, 109, 0.6); }
+.lvl2Text { color: #ff9f1c; text-shadow: 0 0 8px rgba(255, 159, 28, 0.6); }
+.lvl3Text { color: #a874ff; text-shadow: 0 0 8px rgba(168, 116, 255, 0.65); }
+.lvl4Text { color: #7cff4f; text-shadow: 0 0 10px rgba(124, 255, 79, 0.75); }
+/* Fix Chrome autofill turning input background white */
+.input:-webkit-autofill,
+.input:-webkit-autofill:hover,
+.input:-webkit-autofill:focus,
+.input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 1000px #0d0e1c inset !important;
+  -webkit-text-fill-color: #ffffff !important;
+  caret-color: #ffffff;
+  transition: background-color 9999s ease-in-out 0s;
+}
+
+/* Password Strength Bar */
+.strengthWrap {
+  margin-top: 8px;
+  width: 100%;
+}
+
+.strengthBars {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.strengthSeg {
+  display: block;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  transition: background 0.25s ease, box-shadow 0.25s ease;
+}
+
+.lvl1 { background: #ff2a6d; box-shadow: 0 0 10px rgba(255, 42, 109, 0.85); }
+.lvl2 { background: #ff9f1c; box-shadow: 0 0 10px rgba(255, 159, 28, 0.85); }
+.lvl3 { background: #a874ff; box-shadow: 0 0 10px rgba(168, 116, 255, 0.9); }
+.lvl4 { background: #7cff4f; box-shadow: 0 0 12px rgba(124, 255, 79, 0.95); }
+
+.strengthMeta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.strengthText {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.strengthTag {
+  font-size: 11px;
+  font-weight: 700;
+  font-family: monospace;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.lvl1Text { color: #ff2a6d; text-shadow: 0 0 8px rgba(255, 42, 109, 0.6); }
+.lvl2Text { color: #ff9f1c; text-shadow: 0 0 8px rgba(255, 159, 28, 0.6); }
+.lvl3Text { color: #a874ff; text-shadow: 0 0 8px rgba(168, 116, 255, 0.65); }
+.lvl4Text { color: #7cff4f; text-shadow: 0 0 10px rgba(124, 255, 79, 0.75); }
 }

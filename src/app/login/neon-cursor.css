@@ -85,18 +85,6 @@
   opacity: 0.4;
 }
 
-#hud .stars {
-  left: -40px;
-  top: 28px;
-  width: 80px;
-  text-align: center;
-  font: 13px/1 sans-serif;
-  letter-spacing: 2px;
-  color: #fff3b0;
-  text-shadow: 0 0 6px #ff5ca8;
-  white-space: nowrap;
-}
-
 #hud .wave {
   width: 40px;
   height: 40px;
@@ -122,11 +110,325 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  #hud .spin {
-    animation: none;
+/* Big GTA Wanted Stars HUD (top-right, always visible) */
+.wanted-hud {
+  position: fixed;
+  top: 20px;
+  right: 24px;
+  z-index: 2147483646;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  padding: 10px 18px;
+  border-radius: 14px;
+  background: rgba(16, 17, 34, 0.88);
+  border: 1.5px solid rgba(255, 92, 168, 0.55);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.55), 0 0 18px rgba(255, 92, 168, 0.25);
+  backdrop-filter: blur(8px);
+}
+
+.wanted-hud.wanted-max {
+  animation: wantedAlert 0.45s steps(2, end) infinite;
+}
+
+.wanted-label {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #ff5ca8;
+}
+
+.wanted-stars {
+  display: flex;
+  gap: 6px;
+  font-size: 28px;
+  line-height: 1;
+}
+
+.wanted-star {
+  color: rgba(255, 255, 255, 0.22);
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.wanted-star.active {
+  color: #ffd700;
+  text-shadow: 0 0 10px #ff8c00, 0 0 20px #ff5ca8;
+  transform: scale(1.12);
+}
+
+@keyframes wantedAlert {
+  0% {
+    border-color: #ff2a6d;
+    box-shadow: 0 0 22px rgba(255, 42, 109, 0.75);
   }
-  #hud .wave {
-    display: none;
+  50% {
+    border-color: #4d6bff;
+    box-shadow: 0 0 22px rgba(77, 107, 255, 0.75);
   }
+}
+
+/* Dino click recoil + fiery flash */
+[data-dino] {
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.12s ease, filter 0.15s ease;
+}
+
+[data-dino].dino-hit {
+  animation: dinoRecoil 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes dinoRecoil {
+  0% {
+    scale: 1;
+    rotate: 0deg;
+    filter: brightness(1);
+  }
+  25% {
+    scale: 0.93;
+    rotate: -2deg;
+    filter: brightness(1.35) drop-shadow(0 0 26px #ff5500);
+  }
+  60% {
+    scale: 1.03;
+    rotate: 1.5deg;
+    filter: brightness(1.15) drop-shadow(0 0 16px #ff5ca8);
+  }
+  100% {
+    scale: 1;
+    rotate: 0deg;
+    filter: brightness(1);
+  }
+}
+
+/* Fire burst particles on dino click */
+.fx-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2147483645;
+  overflow: hidden;
+}
+
+.fire-ring {
+  position: fixed;
+  width: 24px;
+  height: 24px;
+  margin: -12px 0 0 -12px;
+  border-radius: 50%;
+  border: 3px solid #ffae00;
+  box-shadow: 0 0 16px #ff4500, inset 0 0 12px #ffae00;
+  animation: fireRing 0.45s ease-out forwards;
+}
+
+.fire-spark {
+  position: fixed;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff7b0 0%, #ff9900 45%, #ff2a00 85%, transparent 100%);
+  box-shadow: 0 0 10px #ff5500;
+  animation: fireBurst var(--dur, 0.65s) cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes fireRing {
+  from {
+    transform: scale(0.5);
+    opacity: 1;
+  }
+  to {
+    transform: scale(4.5);
+    opacity: 0;
+  }
+}
+
+@keyframes fireBurst {
+  0% {
+    transform: translate(0, 0) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) scale(0.15);
+    opacity: 0;
+  }
+}
+
+/* 5-Star Police Helicopter (strictly fixed & sized) */
+/* 5-Star Tactical Police Helicopter */
+.chopper {
+  position: fixed;
+  top: 8%;
+  left: -280px;
+  width: 240px;
+  height: 100px;
+  z-index: 2147483646;
+  pointer-events: none;
+  animation: chopperFly 5.5s linear forwards;
+}
+
+.chopper-body {
+  position: relative;
+  display: block;
+  width: 240px;
+  height: 100px;
+  filter: drop-shadow(0 0 16px rgba(255, 92, 168, 0.65));
+}
+
+.chopper-rotor {
+  transform-origin: 128px 18px;
+  animation: rotorSpin 0.09s linear infinite;
+}
+
+.chopper-tail-rotor {
+  transform-origin: 20px 38px;
+  animation: tailSpin 0.14s linear infinite;
+}
+
+.chopper-strobe-red {
+  animation: strobeRed 0.35s steps(2, end) infinite;
+}
+
+.chopper-strobe-blue {
+  animation: strobeBlue 0.35s steps(2, end) infinite;
+}
+
+.chopper-beam {
+  position: absolute;
+  top: 72px;
+  left: 118px;
+  width: 220px;
+  height: 400px;
+  background: linear-gradient(
+    to bottom,
+    rgba(255, 243, 176, 0.52),
+    rgba(124, 255, 79, 0.14) 55%,
+    transparent
+  );
+  clip-path: polygon(38% 0%, 62% 0%, 100% 100%, 0% 100%);
+  transform-origin: top center;
+  animation: beamSweep 1.3s ease-in-out infinite alternate;
+}
+
+@keyframes chopperFly {
+  0% {
+    transform: translateX(0) translateY(0) rotate(5deg);
+  }
+  50% {
+    transform: translateX(65vw) translateY(22px) rotate(7deg);
+  }
+  100% {
+    transform: translateX(calc(100vw + 340px)) translateY(-12px) rotate(5deg);
+  }
+}
+
+@keyframes rotorSpin {
+  0% { transform: scaleX(1); }
+  50% { transform: scaleX(0.12); }
+  100% { transform: scaleX(1); }
+}
+
+@keyframes tailSpin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes strobeRed {
+  0% { opacity: 1; }
+  50% { opacity: 0.15; }
+}
+
+@keyframes strobeBlue {
+  0% { opacity: 0.15; }
+  50% { opacity: 1; }
+}
+
+@keyframes beamSweep {
+  from { transform: rotate(-20deg); }
+  to { transform: rotate(22deg); }
+}
+/* GTA-Style Mission Passed / Wanted Banner */
+.gta-banner-wrap {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  background: rgba(8, 6, 17, 0.45);
+  animation: gtaFade 2.6s ease forwards;
+}
+
+.gta-banner {
+  width: 100%;
+  padding: 26px 20px;
+  text-align: center;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(16, 17, 34, 0.94) 22%,
+    rgba(16, 17, 34, 0.94) 78%,
+    transparent
+  );
+  border-top: 2px solid var(--banner-accent, #7cff4f);
+  border-bottom: 2px solid var(--banner-accent, #7cff4f);
+  animation: gtaSlam 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.gta-banner-title {
+  font-family: var(--font-barlow-condensed), "Impact", sans-serif;
+  font-size: clamp(3rem, 8vw, 5.8rem);
+  font-weight: 800;
+  font-style: italic;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--banner-accent, #7cff4f);
+  -webkit-text-stroke: 3px #07070f;
+  paint-order: stroke fill;
+  text-shadow:
+    0 6px 0 #07070f,
+    0 10px 28px rgba(0, 0, 0, 0.9),
+    0 0 32px var(--banner-glow, rgba(124, 255, 79, 0.8));
+  line-height: 0.95;
+  transform: skewX(-6deg);
+}
+
+.gta-banner-sub {
+  font-family: var(--font-barlow-condensed), sans-serif;
+  margin-top: 12px;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #fff3b0;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
+}
+
+.gta-banner.wanted {
+  --banner-accent: #ff2a6d;
+  --banner-glow: rgba(255, 42, 109, 0.85);
+}
+
+.gta-banner.passed {
+  --banner-accent: #7cff4f;
+  --banner-glow: rgba(124, 255, 79, 0.8);
+}
+
+@keyframes gtaSlam {
+  from {
+    opacity: 0;
+    transform: scale(1.25);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes gtaFade {
+  0%, 75% { opacity: 1; }
+  100% { opacity: 0; }
+  /* Force dark autofill across Chrome, Edge, and Safari */
+input {
+  color-scheme: dark;
+}
+
 }

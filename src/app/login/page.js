@@ -4,8 +4,6 @@ import { useState } from "react";
 import { Barlow, Barlow_Condensed, Yellowtail } from "next/font/google";
 import styles from "./login.module.css";
 import NeonCursor from "./NeonCursor";
-// Temporary Xenia '27 Heavy Minimal SVG Logo
-
 
 const barlow = Barlow({
   subsets: ["latin"],
@@ -25,11 +23,32 @@ const yellowtail = Yellowtail({
   variable: "--font-script",
 });
 
+function getPasswordStrength(pw) {
+  if (!pw) return { score: 0, label: "", cls: "", tag: "" };
+  let score = 0;
+  if (pw.length >= 6) score++;
+  if (pw.length >= 10) score++;
+  if (/[A-Z]/.test(pw) && /[0-9]/.test(pw)) score++;
+  if (/[^A-Za-z0-9]/.test(pw)) score++;
+
+  const levels = [
+    { label: "Easy Target", tag: "25%", cls: "lvl1" },
+    { label: "Easy Target", tag: "25%", cls: "lvl1" },
+    { label: "Street Level", tag: "50%", cls: "lvl2" },
+    { label: "Heist Ready", tag: "75%", cls: "lvl3" },
+    { label: "Vault Locked", tag: "100%", cls: "lvl4" },
+  ];
+  const clamped = Math.max(1, Math.min(4, score));
+  return { score: clamped, ...levels[clamped] };
+}
+
 export default function AuthPage() {
   const [mode, setMode] = useState("login"); // "login" | "register"
   const [showPassword, setShowPassword] = useState(false);
   const [statusMsg, setStatusMsg] = useState("");
   const [errors, setErrors] = useState({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [accessBanner, setAccessBanner] = useState(false);
 
   const [loginData, setLoginData] = useState({
     email: "",
@@ -45,6 +64,8 @@ export default function AuthPage() {
     password: "",
     agree: false,
   });
+
+  const pwStrength = getPasswordStrength(regData.password);
 
   const toggleMode = () => {
     setMode((prev) => (prev === "login" ? "register" : "login"));
@@ -73,7 +94,7 @@ export default function AuthPage() {
     setStatusMsg("");
   };
 
-  const handleLoginSubmit = (e) => {
+  const handleLoginSubmit = async (e) => {
     e.preventDefault();
     const nextErrors = {};
 
@@ -95,11 +116,14 @@ export default function AuthPage() {
     }
 
     setErrors({});
+    setIsSubmitting(true);
+    await new Promise((r) => setTimeout(r, 900));
+    setIsSubmitting(false);
     setStatusMsg("Signed in successfully! Welcome back to Xenia '27.");
-    // TODO: Connect to backend login API
+    setAccessBanner(true);
   };
 
-  const handleRegSubmit = (e) => {
+  const handleRegSubmit = async (e) => {
     e.preventDefault();
     const nextErrors = {};
 
@@ -140,8 +164,11 @@ export default function AuthPage() {
     }
 
     setErrors({});
+    setIsSubmitting(true);
+    await new Promise((r) => setTimeout(r, 900));
+    setIsSubmitting(false);
     setStatusMsg("Account created! You are registered for Xenia '27.");
-    // TODO: Connect to backend registration API
+    setAccessBanner(true);
   };
 
   return (
@@ -149,20 +176,18 @@ export default function AuthPage() {
       className={`${styles.wrapper} ${barlow.variable} ${barlowCondensed.variable} ${yellowtail.variable}`}
     >
       <NeonCursor />
-      {/* ─── LEFT HALF: SWITCHES BETWEEN LOGIN & REGISTRATION ─── */}
-     <section className={styles.leftPanel} aria-live="polite">
-  {/* Top-Left Brand Logo Badge */}
-  <div className={styles.logoBadge}>
 
-  <img
-   
-    src="/logo.png"
-    alt="Xenia '27 Logo"
-    className={styles.logoImg}
-  />
-</div>
-  
-        <div key={mode} className={styles.formContainer}>
+      {/* ─── LEFT HALF: SWITCHES BETWEEN LOGIN & REGISTRATION ─── */}
+      <section className={styles.leftPanel} aria-live="polite">
+        <div className={styles.logoBadge}>
+          <img
+            src="/logo.png"
+            alt="Xenia '27 Logo"
+            className={styles.logoImg}
+          />
+        </div>
+
+        <div key={mode} className={`${styles.formContainer} ${styles.formTransition}`}>
           <p className={styles.eyebrow}>XENIA &apos;27 • PICT CSI</p>
 
           {mode === "login" ? (
@@ -192,7 +217,9 @@ export default function AuthPage() {
                     value={loginData.email}
                     onChange={handleLoginChange}
                     aria-invalid={Boolean(errors.email)}
-                    className={`${styles.input} ${errors.email ? styles.inputError : ""}`}
+                    className={`${styles.input} ${styles.inputGlow} ${
+                      errors.email ? styles.inputError : ""
+                    }`}
                   />
                   {errors.email && (
                     <p className={styles.errorText} role="alert">
@@ -215,7 +242,7 @@ export default function AuthPage() {
                       value={loginData.password}
                       onChange={handleLoginChange}
                       aria-invalid={Boolean(errors.password)}
-                      className={`${styles.input} ${
+                      className={`${styles.input} ${styles.inputGlow} ${
                         errors.password ? styles.inputError : ""
                       }`}
                     />
@@ -257,8 +284,15 @@ export default function AuthPage() {
                   </button>
                 </div>
 
-                <button type="submit" className={styles.primaryBtn}>
-                  Log In
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className={styles.primaryBtn}
+                >
+                  <span className={styles.btnContent}>
+                    {isSubmitting && <span className={styles.spinner} />}
+                    {isSubmitting ? "Verifying..." : "Log In"}
+                  </span>
                 </button>
               </form>
 
@@ -294,7 +328,7 @@ export default function AuthPage() {
                       value={regData.fullName}
                       onChange={handleRegChange}
                       aria-invalid={Boolean(errors.fullName)}
-                      className={`${styles.input} ${
+                      className={`${styles.input} ${styles.inputGlow} ${
                         errors.fullName ? styles.inputError : ""
                       }`}
                     />
@@ -318,7 +352,7 @@ export default function AuthPage() {
                       value={regData.email}
                       onChange={handleRegChange}
                       aria-invalid={Boolean(errors.email)}
-                      className={`${styles.input} ${
+                      className={`${styles.input} ${styles.inputGlow} ${
                         errors.email ? styles.inputError : ""
                       }`}
                     />
@@ -344,7 +378,7 @@ export default function AuthPage() {
                       value={regData.phone}
                       onChange={handleRegChange}
                       aria-invalid={Boolean(errors.phone)}
-                      className={`${styles.input} ${
+                      className={`${styles.input} ${styles.inputGlow} ${
                         errors.phone ? styles.inputError : ""
                       }`}
                     />
@@ -367,7 +401,7 @@ export default function AuthPage() {
                       value={regData.college}
                       onChange={handleRegChange}
                       aria-invalid={Boolean(errors.college)}
-                      className={`${styles.input} ${
+                      className={`${styles.input} ${styles.inputGlow} ${
                         errors.college ? styles.inputError : ""
                       }`}
                     />
@@ -393,7 +427,7 @@ export default function AuthPage() {
                       value={regData.password}
                       onChange={handleRegChange}
                       aria-invalid={Boolean(errors.password)}
-                      className={`${styles.input} ${
+                      className={`${styles.input} ${styles.inputGlow} ${
                         errors.password ? styles.inputError : ""
                       }`}
                     />
@@ -406,6 +440,32 @@ export default function AuthPage() {
                       {showPassword ? "Hide" : "Show"}
                     </button>
                   </div>
+
+                  {regData.password && (
+                    <div className={styles.strengthWrap}>
+                      <div className={styles.strengthBars}>
+                        {[1, 2, 3, 4].map((n) => (
+                          <span
+                            key={n}
+                            className={`${styles.strengthSeg} ${
+                              n <= pwStrength.score ? styles[pwStrength.cls] : ""
+                            }`}
+                          />
+                        ))}
+                      </div>
+                      <div className={styles.strengthMeta}>
+                        <span
+                          className={`${styles.strengthText} ${
+                            styles[pwStrength.cls + "Text"]
+                          }`}
+                        >
+                          {pwStrength.label}
+                        </span>
+                        <span className={styles.strengthTag}>{pwStrength.tag}</span>
+                      </div>
+                    </div>
+                  )}
+
                   {errors.password && (
                     <p className={styles.errorText} role="alert">
                       {errors.password}
@@ -431,8 +491,15 @@ export default function AuthPage() {
                   )}
                 </div>
 
-                <button type="submit" className={styles.primaryBtn}>
-                  Create Account
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className={styles.primaryBtn}
+                >
+                  <span className={styles.btnContent}>
+                    {isSubmitting && <span className={styles.spinner} />}
+                    {isSubmitting ? "Creating..." : "Create Account"}
+                  </span>
                 </button>
               </form>
 
@@ -458,6 +525,7 @@ export default function AuthPage() {
           <img
             src="/mascot.avif"
             alt="Xenia '27 Pink Alligator Mascot"
+            data-dino="true"
             className={styles.mascotImg}
           />
         </div>
@@ -473,6 +541,28 @@ export default function AuthPage() {
           </p>
         </div>
       </aside>
+
+      {/* ─── GTA BANNER (LOGIN vs CREATE ACCOUNT) ─── */}
+      {accessBanner && (
+        <div
+          className="gta-banner-wrap"
+          aria-live="assertive"
+          onAnimationEnd={(e) => {
+            if (e.animationName === "gtaFade") setAccessBanner(false);
+          }}
+        >
+          <div className="gta-banner passed">
+            <div className="gta-banner-title">
+              {mode === "login" ? "ACCESS GRANTED" : "CREW JOINED"}
+            </div>
+            <div className="gta-banner-sub">
+              {mode === "login"
+                ? "MISSION PASSED · WELCOME BACK TO XENIA '27"
+                : "PROFILE CREATED · WELCOME TO XENIA '27"}
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   );
 }
