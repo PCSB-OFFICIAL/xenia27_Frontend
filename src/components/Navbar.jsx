@@ -12,6 +12,23 @@ const NAV_ITEMS = [
   { id: "contact", index: "03", label: "Contact Us", href: "/contact" },
 ];
 
+function normalizePath(path) {
+  if (!path) return "";
+  const cleaned = path.replace(/\/+$/, "");
+  return cleaned || "/";
+}
+
+function isRouteActive(itemHref, currentPath) {
+  const normalizedItem = normalizePath(itemHref);
+  const normalizedCurrent = normalizePath(currentPath);
+  if (!normalizedItem || !normalizedCurrent) return false;
+  if (normalizedItem === "/") return normalizedCurrent === "/";
+  return (
+    normalizedCurrent === normalizedItem ||
+    normalizedCurrent.startsWith(`${normalizedItem}/`)
+  );
+}
+
 export default function Navbar({
   logoSrc,
   logoAlt = "XENIA'27",
@@ -21,7 +38,7 @@ export default function Navbar({
   items = NAV_ITEMS,
 }) {
   const pathname = usePathname();
-  const currentHref = activeHref ?? pathname;
+  const currentHref = activeHref ?? pathname ?? "";
   const [isOpen, setIsOpen] = useState(false);
   const [isHidden, setIsHidden] = useState(false);
   const [motionEnabled, setMotionEnabled] = useState(true);
@@ -218,7 +235,7 @@ export default function Navbar({
           {/* Left 60%: Navigation Links */}
           <ul className={styles.list}>
             {items.map((item, idx) => {
-              const isActive = item.href === currentHref;
+              const isActive = isRouteActive(item.href, currentHref);
               return (
                 <li key={item.id} className={styles.item}>
                   <Link
@@ -227,6 +244,7 @@ export default function Navbar({
                     }}
                     href={item.href}
                     className={`${styles.link}${isActive ? ` ${styles.linkActive}` : ""}`}
+                    aria-current={isActive ? "page" : undefined}
                     onClick={() => setIsOpen(false)}
                   >
                     <span className={styles.linkLeft}>
