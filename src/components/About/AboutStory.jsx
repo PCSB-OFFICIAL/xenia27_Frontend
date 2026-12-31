@@ -145,6 +145,7 @@ export default function AboutStory() {
   const photoParallaxRef = useRef(null);
   const tileParallaxRefs = useRef([]);
   const dialogRef = useRef(null);
+  const activeIndexRef = useRef(activeIndex);
   const metricsRef = useRef({
     vw: 1,
     dist: 1,
@@ -334,6 +335,10 @@ export default function AboutStory() {
     [isHorizontal, reducedMotion],
   );
 
+  useEffect(() => {
+    activeIndexRef.current = activeIndex;
+  }, [activeIndex]);
+
   // Keyboard arrows on desktop horizontal track
   useEffect(() => {
     if (!isHorizontal) return;
@@ -342,15 +347,15 @@ export default function AboutStory() {
       if (event.target.closest?.("input, textarea, select, [contenteditable]")) return;
       if (event.key === "ArrowRight") {
         event.preventDefault();
-        goToPanel(activeIndex + 1);
+        goToPanel(activeIndexRef.current + 1);
       } else if (event.key === "ArrowLeft") {
         event.preventDefault();
-        goToPanel(activeIndex - 1);
+        goToPanel(activeIndexRef.current - 1);
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [activeIndex, goToPanel, isHorizontal]);
+  }, [goToPanel, isHorizontal]);
 
   // Pointer drag + ambient glow (desktop full-motion only)
   useEffect(() => {

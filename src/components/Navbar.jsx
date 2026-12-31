@@ -153,7 +153,7 @@ export default function Navbar({
       if (event.key === "Tab") {
         const focusables = [
           toggleRef.current,
-          ...linkRefs.current.filter(Boolean),
+          ...linkRefs.current.slice(0, items.length).filter(Boolean),
           motionBtnRef.current,
         ].filter(Boolean);
 
@@ -178,7 +178,7 @@ export default function Navbar({
       document.removeEventListener("keydown", handleKeyDown);
       document.body.style.overflow = prevOverflow;
     };
-  }, [isOpen, closeMenu]);
+  }, [isOpen, closeMenu, items.length]);
 
   const reducedClass = motionEnabled ? "" : ` ${styles.reducedMotion}`;
 
@@ -233,6 +233,7 @@ export default function Navbar({
         className={`${styles.menu}${isOpen ? ` ${styles.menuOpen}` : ""}${reducedClass}`}
         aria-label="Primary Navigation"
         aria-hidden={!isOpen}
+        inert={!isOpen}
       >
         <div className={styles.menuBg} aria-hidden="true">
           <Image
