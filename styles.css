@@ -1,0 +1,1434 @@
+/* ==========================================================================
+   CSI Footer_3 — Custom Garage Footer (Los Santos Customs Edition)
+   Pixel-accurate body paint customization (CSI logo & decals preserved 100%),
+   underglow neon, headlight beams, window tint, stance + drag/drop physics.
+   ========================================================================== */
+
+:root {
+  /* Core Structural Neutrals */
+  --bg-void: #0b0811;
+  --bg-night: #111117;
+  --bg-plum: #1a1226;
+
+  /* Vice City Sunset & Neon Accents */
+  --vice-pink: #ff6fa3;
+  --vice-rose: #ffb0c4;
+  --vice-peach: #ff9e6e;
+  --vice-purple: #6b2fbb;
+  --vice-cyan: #5fd8ff;
+  --rockstar-gold: #fcaf17;
+
+  /* Dynamic Car Customization Variables (updated live by script.js) */
+  --paint-color: #fcaf17;
+  --paint-fallback-opacity: 0;
+  --glow-rgb: 255, 26, 60;
+  --glow-opacity: 0.9;
+  --beam-rgb: 215, 240, 255;
+  --beam-opacity: 0.72;
+  --stance-drop: 0px;
+
+  /* Typography Tiers */
+  --text-cream: #fff9cb;
+  --text-primary: #ffffff;
+  --text-secondary: #d7cfe6;
+  --text-muted: #a298b8;
+
+  /* Borders */
+  --border-subtle: rgba(255, 176, 196, 0.16);
+  --border-strong: rgba(255, 176, 196, 0.36);
+
+  /* Fonts */
+  --font-display: 'Archivo Black', 'Barlow Condensed', sans-serif;
+  --font-heading: 'Barlow Condensed', 'Inter', sans-serif;
+  --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Gradients */
+  --grad-vice: linear-gradient(90deg, #ff9e6e 0%, #ff6fa3 48%, #8f5ce6 100%);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background: var(--bg-void);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ==========================================================================
+   Garage Footer Shell
+   ========================================================================== */
+.csi-footer {
+  position: relative;
+  width: 100%;
+  min-height: clamp(540px, 46vw, 650px);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: hidden;
+  background: var(--bg-void);
+  border-top: 1px solid rgba(255, 176, 196, 0.2);
+  isolation: isolate;
+}
+
+.garage-bg-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-image: url('assets/garage-bg.webp');
+  background-size: cover;
+  background-position: 34% 58%;
+  background-repeat: no-repeat;
+  filter: contrast(1.05) saturate(1.08) brightness(0.92);
+  pointer-events: none;
+}
+
+/* Directional scrim: keeps LEFT garage floor vivid & lets sunset neon peek behind RIGHT links */
+.garage-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(13, 9, 20, 0.2) 0%,
+      rgba(13, 9, 20, 0.04) 40%,
+      rgba(13, 9, 20, 0.34) 58%,
+      rgba(12, 8, 20, 0.6) 76%,
+      rgba(10, 7, 17, 0.72) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(17, 11, 28, 0.36) 0%,
+      transparent 22%,
+      transparent 72%,
+      rgba(10, 7, 16, 0.8) 100%
+    );
+}
+
+.footer-top-beam {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 158, 110, 0.65) 18%,
+    var(--vice-pink) 48%,
+    rgba(143, 92, 230, 0.9) 76%,
+    transparent 100%
+  );
+  box-shadow: 0 0 24px rgba(255, 111, 163, 0.65);
+  pointer-events: none;
+  z-index: 8;
+}
+
+.footer-ambient-glow {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 42% 48% at 22% 18%, rgba(168, 60, 255, 0.16), transparent 65%),
+    radial-gradient(ellipse 38% 50% at 32% 72%, rgba(var(--glow-rgb), 0.11), transparent 68%),
+    radial-gradient(ellipse 44% 55% at 74% 28%, rgba(255, 111, 163, 0.12), transparent 65%);
+  animation: ambientShift 7s ease-in-out infinite alternate;
+  transition: background 0.35s ease;
+}
+
+@keyframes ambientShift {
+  0% { opacity: 0.78; }
+  100% { opacity: 1; }
+}
+
+.footer-grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.032;
+  pointer-events: none;
+  z-index: 2;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ==========================================================================
+   Interactive Garage Stage & Draggable Customizable CSI Car
+   ========================================================================== */
+.garage-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.garage-stage.is-holding {
+  z-index: 14;
+}
+
+/* Landing puddle ripple tinted live to match active neon underglow */
+.landing-ripple {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 240px;
+  height: 46px;
+  border-radius: 50%;
+  border: 2px solid rgba(var(--glow-rgb), 0.78);
+  box-shadow:
+    0 0 18px rgba(var(--glow-rgb), 0.5),
+    inset 0 0 14px rgba(var(--glow-rgb), 0.32);
+  transform: translate(-50%, -50%) scale(0.35);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.landing-ripple.is-active {
+  animation: floorRipple 460ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes floorRipple {
+  0% {
+    opacity: 0.92;
+    transform: translate(-50%, -50%) scale(0.45);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.9);
+  }
+}
+
+/* Car floor anchor */
+.car-actor {
+  position: absolute;
+  left: 28%;
+  top: 80%;
+  width: clamp(290px, 38vw, 550px);
+  transform: translate(-50%, -88%) scale(var(--depth-scale, 1));
+  transform-origin: 50% 88%;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+  outline: none;
+  will-change: left, top, transform;
+}
+
+.car-actor:focus-visible .car-body {
+  filter: drop-shadow(0 0 16px rgba(255, 176, 196, 0.85));
+}
+
+.car-actor[data-held='true'] {
+  cursor: grabbing;
+}
+
+.car-actor.is-resetting {
+  transition:
+    left 520ms cubic-bezier(0.22, 1, 0.36, 1),
+    top 520ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Grounded wet-floor reflection, underglow & contact shadow */
+.car-floor-fx {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -24%;
+  height: 62%;
+  pointer-events: none;
+  z-index: 0;
+  transform-origin: 50% 34%;
+  transition:
+    transform 220ms ease,
+    opacity 220ms ease,
+    filter 220ms ease;
+}
+
+.car-actor[data-held='true'] .car-floor-fx {
+  transform: scale(0.54);
+  opacity: 0.38;
+  filter: grayscale(0.75) blur(2px);
+}
+
+.car-reflection {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 24%;
+  aspect-ratio: 1100 / 453;
+  opacity: 0.35;
+  filter: blur(4px) saturate(1.28) brightness(0.84);
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.88) 0%, transparent 66%);
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.88) 0%, transparent 66%);
+  transform: scaleY(-0.56);
+  transform-origin: top center;
+}
+
+.car-reflection canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Live customizable neon underglow pool */
+.car-underglow {
+  position: absolute;
+  left: 6%;
+  right: 10%;
+  top: 14%;
+  height: 54%;
+  border-radius: 50%;
+  opacity: var(--glow-opacity);
+  background: radial-gradient(
+    ellipse at 48% 42%,
+    rgba(var(--glow-rgb), 0.96) 0%,
+    rgba(var(--glow-rgb), 0.6) 38%,
+    rgba(var(--glow-rgb), 0.24) 64%,
+    transparent 82%
+  );
+  filter: blur(18px);
+  transition: opacity 0.25s ease, background 0.3s ease;
+  animation: underglowPulse 4s ease-in-out infinite;
+}
+
+@keyframes underglowPulse {
+  0%, 100% { filter: blur(18px) brightness(0.92); transform: scaleX(0.96); }
+  50% { filter: blur(18px) brightness(1.12); transform: scaleX(1.04); }
+}
+
+.car-contact-shadow {
+  position: absolute;
+  left: 4%;
+  right: 6%;
+  top: 18%;
+  height: 22%;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(4, 2, 10, 0.92) 0%,
+    rgba(8, 3, 16, 0.62) 55%,
+    transparent 80%
+  );
+  filter: blur(7px);
+}
+
+/* Lifted car wrapper (separates vertically from shadow when grabbed) */
+.car-lift {
+  position: relative;
+  z-index: 1;
+  translate: 0 0;
+  transition: translate 220ms cubic-bezier(0.2, 0.8, 0.3, 1);
+  will-change: translate, transform;
+}
+
+.car-actor[data-held='true'] .car-lift {
+  translate: 0 -104px;
+}
+
+/* Stance drop shifts car body slightly lower over tires/floor shadow */
+.csi-footer[data-stance='stock'] { --stance-drop: 0px; }
+.csi-footer[data-stance='low'] { --stance-drop: 9px; }
+.csi-footer[data-stance='slammed'] { --stance-drop: 17px; }
+
+.car-body {
+  position: relative;
+  transform-origin: 50% 82%;
+  translate: 0 var(--stance-drop);
+  transition: translate 320ms cubic-bezier(0.22, 1, 0.36, 1), filter 250ms ease;
+  will-change: transform, translate;
+}
+
+/* Finish treatments */
+.csi-footer[data-finish='gloss'] .car-paint-canvas,
+.csi-footer[data-finish='gloss'] .car-sprite {
+  filter: contrast(1.05) saturate(1.08) drop-shadow(0 10px 18px rgba(0, 0, 0, 0.55));
+}
+
+.csi-footer[data-finish='matte'] .car-paint-canvas,
+.csi-footer[data-finish='matte'] .car-sprite {
+  filter: contrast(0.95) saturate(0.88) brightness(0.94) drop-shadow(0 10px 18px rgba(0, 0, 0, 0.58));
+}
+
+.csi-footer[data-finish='pearl'] .car-paint-canvas,
+.csi-footer[data-finish='pearl'] .car-sprite {
+  filter: contrast(1.12) saturate(1.18) brightness(1.05) drop-shadow(0 10px 22px rgba(255, 111, 163, 0.28));
+}
+
+.car-sprite {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+  transition: opacity 0.2s ease, filter 0.25s ease;
+}
+
+/* Live HSV recolor canvas sits cleanly over base image */
+.car-paint-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s ease, filter 0.25s ease;
+}
+
+.car-paint-canvas.is-ready {
+  opacity: 1;
+}
+
+/* Pure-CSS masked paint fallback (used automatically if file:// blocks canvas reads) */
+.car-paint-fallback {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-color: var(--paint-color);
+  mix-blend-mode: color;
+  opacity: var(--paint-fallback-opacity);
+  -webkit-mask-image: url('assets/csi-paint-mask.webp');
+  mask-image: url('assets/csi-paint-mask.webp');
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  transition: background-color 0.2s ease, opacity 0.2s ease;
+}
+
+/* Window tint layer (uses feathered window-only mask) */
+.car-window-tint {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: rgba(5, 3, 12, 0.86);
+  opacity: 0;
+  -webkit-mask-image: url('assets/csi-window-mask.webp');
+  mask-image: url('assets/csi-window-mask.webp');
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  transition: opacity 0.26s ease;
+}
+
+.csi-footer[data-tint='dark'] .car-window-tint { opacity: 0.56; }
+.csi-footer[data-tint='limo'] .car-window-tint { opacity: 0.88; }
+
+/* Subtle iridescent pearl sheen */
+.car-pearl-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  mix-blend-mode: screen;
+  background: linear-gradient(
+    115deg,
+    rgba(255, 111, 163, 0.45) 12%,
+    rgba(95, 216, 255, 0.35) 38%,
+    rgba(255, 249, 203, 0.38) 58%,
+    rgba(162, 82, 255, 0.4) 84%
+  );
+  -webkit-mask-image: url('assets/csi-paint-mask.webp');
+  mask-image: url('assets/csi-paint-mask.webp');
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  transition: opacity 0.28s ease;
+}
+
+.csi-footer[data-finish='pearl'] .car-pearl-sheen {
+  opacity: 0.38;
+}
+
+/* Overhead garage neon rim kiss */
+.car-neon-rim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  opacity: 0.26;
+  background: radial-gradient(
+    ellipse 70% 34% at 48% 12%,
+    rgba(255, 111, 186, 0.72) 0%,
+    rgba(138, 70, 255, 0.28) 45%,
+    transparent 74%
+  );
+  -webkit-mask-image: url('assets/csi-car.webp');
+  mask-image: url('assets/csi-car.webp');
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+/* --- Headlight Volumetric Beams & Angel-Eye Flares --- */
+.headlight-beams {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: var(--beam-opacity);
+  transition: opacity 0.28s ease;
+  z-index: 3;
+}
+
+.csi-footer[data-lights='off'] .headlight-beams {
+  opacity: 0;
+}
+
+.hl-flare {
+  position: absolute;
+  width: 11%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  mix-blend-mode: screen;
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.95) 0%,
+    rgba(var(--beam-rgb), 0.7) 26%,
+    rgba(var(--beam-rgb), 0.16) 58%,
+    transparent 78%
+  );
+  filter: blur(2px);
+}
+
+.hl-flare--left { left: 6.4%; top: 54.5%; width: 9.5%; }
+.hl-flare--right { left: 21.4%; top: 60.5%; width: 13%; }
+
+.hl-beam {
+  position: absolute;
+  height: 22%;
+  width: 34%;
+  transform-origin: right center;
+  mix-blend-mode: screen;
+  clip-path: polygon(100% 36%, 100% 64%, 0% 100%, 0% 0%);
+  background: linear-gradient(
+    270deg,
+    rgba(var(--beam-rgb), 0.65) 0%,
+    rgba(var(--beam-rgb), 0.24) 45%,
+    transparent 100%
+  );
+  filter: blur(8px);
+}
+
+.hl-beam--left {
+  left: -27%;
+  top: 45%;
+  transform: rotate(-10deg);
+}
+
+.hl-beam--right {
+  left: -12%;
+  top: 52%;
+  transform: rotate(-8deg);
+}
+
+/* Drag onboarding pill tucked cleanly to the top-left corner */
+.drag-hint {
+  position: absolute;
+  left: clamp(1.25rem, 4vw, 3rem);
+  bottom: 1.4rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.36rem 0.76rem;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-cream);
+  background: rgba(17, 11, 28, 0.64);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 176, 196, 0.28);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+  transition: opacity 0.4s ease, transform 0.4s ease;
+  z-index: 4;
+}
+
+.drag-hint.is-hidden {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+.drag-hint-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--vice-pink);
+  box-shadow: 0 0 10px var(--vice-pink);
+  animation: hintBlink 2s ease-in-out infinite;
+}
+
+@keyframes hintBlink {
+  0%, 100% { opacity: 0.45; transform: scale(0.85); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+
+/* ==========================================================================
+   Foreground Container + Compact CSI Customs Dock
+   ========================================================================== */
+.footer-container {
+  position: relative;
+  z-index: 6;
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 1.45rem clamp(1.25rem, 4vw, 3rem) 1.5rem;
+  pointer-events: none;
+}
+
+/* --- Los Santos Customs-style Floating Dock (sits ABOVE car on left) --- */
+.customizer-dock {
+  position: relative;
+  width: 100%;
+  max-width: 590px;
+  margin-bottom: 1.15rem;
+  border-radius: 14px;
+  background: linear-gradient(
+    145deg,
+    rgba(20, 12, 34, 0.78) 0%,
+    rgba(11, 8, 20, 0.84) 100%
+  );
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 176, 196, 0.24);
+  box-shadow:
+    0 16px 38px -12px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 249, 203, 0.1);
+  pointer-events: auto;
+  overflow: hidden;
+  transition: max-width 0.25s ease;
+}
+
+.dock-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.55rem 0.7rem 0.55rem 0.9rem;
+  border-bottom: 1px solid rgba(255, 176, 196, 0.14);
+}
+
+.customizer-dock.is-collapsed .dock-header {
+  border-bottom-color: transparent;
+}
+
+.dock-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-shrink: 0;
+}
+
+.dock-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--paint-color);
+  box-shadow: 0 0 10px var(--paint-color);
+  transition: background-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.dock-title {
+  font-family: var(--font-heading);
+  font-size: 0.88rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: var(--text-cream);
+}
+
+.dock-tabs {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  background: rgba(255, 255, 255, 0.04);
+  padding: 0.18rem;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 176, 196, 0.12);
+}
+
+.dock-tab {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.67rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0.3rem 0.58rem;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: color 0.18s ease, background 0.18s ease;
+}
+
+.dock-tab:hover {
+  color: var(--text-primary);
+}
+
+.dock-tab.is-active {
+  color: var(--bg-void);
+  background: var(--grad-vice);
+  font-weight: 600;
+}
+
+.dock-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.dock-icon-btn {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 176, 196, 0.2);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: color 0.18s ease, background 0.18s ease, border-color 0.18s ease, transform 0.2s ease;
+}
+
+.dock-icon-btn:hover,
+.dock-icon-btn:focus-visible {
+  color: var(--text-cream);
+  border-color: var(--vice-pink);
+  background: rgba(255, 111, 163, 0.18);
+  outline: none;
+}
+
+.customizer-dock.is-collapsed #toggle-dock-btn svg {
+  transform: rotate(180deg);
+}
+
+#toggle-dock-btn svg {
+  transition: transform 0.22s ease;
+}
+
+.dock-body {
+  padding: 0.72rem 0.9rem 0.62rem;
+}
+
+.customizer-dock.is-collapsed .dock-body {
+  display: none;
+}
+
+.dock-panel {
+  display: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem 1rem;
+}
+
+.dock-panel.is-active {
+  display: flex;
+}
+
+.control-group {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.control-group--slider {
+  flex: 1;
+  min-width: 155px;
+}
+
+.control-label {
+  font-family: var(--font-mono);
+  font-size: 0.63rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.swatch-row {
+  display: flex;
+  align-items: center;
+  gap: 0.36rem;
+}
+
+.swatch {
+  position: relative;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.18);
+  background: var(--sw);
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.swatch:hover {
+  transform: scale(1.16);
+}
+
+.swatch.is-active {
+  border-color: var(--text-cream);
+  transform: scale(1.14);
+  box-shadow: 0 0 0 2px rgba(17, 11, 28, 0.9), 0 0 12px var(--sw);
+}
+
+.swatch--off {
+  display: grid;
+  place-items: center;
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.swatch--off.is-active {
+  color: var(--text-cream);
+  box-shadow: 0 0 0 2px rgba(17, 11, 28, 0.9), 0 0 10px rgba(255, 176, 196, 0.45);
+}
+
+/* Custom color picker ring */
+.swatch-picker {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: conic-gradient(#ff4fa0, #ffb020, #2ae88b, #22e1ff, #9e52ff, #ff4fa0);
+  cursor: pointer;
+  transition: transform 0.18s ease;
+}
+
+.swatch-picker:hover {
+  transform: scale(1.14);
+}
+
+.swatch-picker input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.swatch-picker-ring {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--text-cream);
+  background: rgba(14, 9, 22, 0.88);
+  pointer-events: none;
+}
+
+/* Segmented controls (Finish / Beams / Tint / Stance) */
+.seg-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.16rem;
+  padding: 0.16rem;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 176, 196, 0.14);
+}
+
+.seg-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.04em;
+  padding: 0.28rem 0.56rem;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: color 0.18s ease, background 0.18s ease;
+}
+
+.seg-btn:hover {
+  color: var(--text-primary);
+}
+
+.seg-btn.is-active {
+  color: var(--text-cream);
+  background: linear-gradient(135deg, rgba(255, 111, 163, 0.34), rgba(107, 47, 187, 0.42));
+  box-shadow: inset 0 0 0 1px rgba(255, 176, 196, 0.42);
+}
+
+/* Neon intensity slider */
+.neon-slider {
+  flex: 1;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  accent-color: rgb(var(--glow-rgb));
+  cursor: pointer;
+}
+
+.slider-value {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--text-cream);
+  min-width: 2.4rem;
+  text-align: right;
+}
+
+.dock-reset-btn {
+  border: 1px solid rgba(255, 176, 196, 0.28);
+  background: rgba(255, 111, 163, 0.1);
+  color: var(--text-cream);
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0.34rem 0.72rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.dock-reset-btn:hover {
+  background: var(--grad-vice);
+  color: var(--bg-void);
+  border-color: transparent;
+}
+
+/* Tiny status footer row confirming CSI stays locked */
+.dock-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.6rem;
+  padding-top: 0.48rem;
+  border-top: 1px solid rgba(255, 176, 196, 0.1);
+}
+
+.dock-status-label {
+  font-family: var(--font-mono);
+  font-size: 0.63rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dock-status-badge {
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.1em;
+  color: var(--rockstar-gold);
+  background: rgba(252, 175, 23, 0.12);
+  border: 1px solid rgba(252, 175, 23, 0.32);
+  padding: 0.14rem 0.42rem;
+  border-radius: 999px;
+}
+
+/* ==========================================================================
+   Main Split: Open Car Floor LEFT | Grouped Links RIGHT
+   ========================================================================== */
+.footer-main {
+  display: grid;
+  grid-template-columns: minmax(260px, 1.15fr) minmax(320px, 0.92fr);
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  align-items: end;
+}
+
+.footer-garage-spacer {
+  min-height: 295px;
+  pointer-events: none;
+}
+
+/* Right frosted glass panel (positioned higher naturally alongside dock + car) */
+.footer-links-zone {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+  margin-top: -7.6rem;
+  padding: clamp(1.45rem, 2.4vw, 2rem);
+  border-radius: 18px;
+  background: linear-gradient(
+    145deg,
+    rgba(20, 12, 34, 0.58) 0%,
+    rgba(11, 8, 20, 0.68) 100%
+  );
+  backdrop-filter: blur(11px);
+  -webkit-backdrop-filter: blur(11px);
+  border: 1px solid rgba(255, 176, 196, 0.22);
+  box-shadow:
+    0 24px 52px -18px rgba(0, 0, 0, 0.68),
+    inset 0 1px 0 rgba(255, 249, 203, 0.1);
+  pointer-events: auto;
+}
+
+.links-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(135px, 1fr));
+  gap: 1.6rem clamp(1.25rem, 3vw, 2.5rem);
+}
+
+.link-group-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.78rem;
+  font-family: var(--font-heading);
+  font-size: 1.02rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-cream);
+}
+
+.group-index {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: var(--vice-pink);
+  padding: 0.14em 0.4em;
+  border-radius: 4px;
+  background: rgba(255, 111, 163, 0.14);
+  border: 1px solid rgba(255, 111, 163, 0.28);
+}
+
+.link-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.46rem;
+}
+
+.link-list a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0;
+  font-size: 0.94rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  text-decoration: none;
+  transition: color 0.22s ease, transform 0.22s ease;
+}
+
+.link-list a::before {
+  content: '›';
+  position: absolute;
+  left: -0.78rem;
+  font-size: 1.05rem;
+  line-height: 1;
+  color: var(--vice-pink);
+  opacity: 0;
+  transform: translateX(-4px);
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+.link-list a::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 1.5px;
+  background: var(--grad-vice);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.link-list a:hover,
+.link-list a:focus-visible {
+  color: var(--text-primary);
+  transform: translateX(12px);
+  outline: none;
+}
+
+.link-list a:hover::before,
+.link-list a:focus-visible::before {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.link-list a:hover::after,
+.link-list a:focus-visible::after {
+  transform: scaleX(1);
+}
+
+/* Brand lockup & social row */
+.links-social-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.9rem 1.25rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid rgba(255, 176, 196, 0.14);
+}
+
+.brand-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.brand-mark {
+  font-family: var(--font-display);
+  font-size: 1.38rem;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  background: linear-gradient(135deg, var(--rockstar-gold) 0%, var(--text-cream) 45%, var(--vice-rose) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.brand-divider {
+  width: 1px;
+  height: 16px;
+  background: var(--border-strong);
+}
+
+.brand-tagline {
+  font-family: var(--font-heading);
+  font-size: 0.92rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.social-row {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.social-link {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  color: var(--text-secondary);
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid var(--border-subtle);
+  transition: color 0.22s ease, background-color 0.22s ease, border-color 0.22s ease, transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.social-link:hover,
+.social-link:focus-visible {
+  color: var(--text-cream);
+  background: linear-gradient(135deg, rgba(255, 111, 163, 0.25), rgba(107, 47, 187, 0.26));
+  border-color: var(--vice-pink);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px -6px rgba(255, 111, 163, 0.55);
+  outline: none;
+}
+
+/* ==========================================================================
+   Bottom Legal & Utility Bar
+   ========================================================================== */
+.footer-bottom {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.9rem;
+  margin-top: clamp(1.8rem, 3vw, 2.5rem);
+  padding-top: 1.15rem;
+  pointer-events: auto;
+}
+
+.footer-bottom::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 176, 196, 0.08) 0%,
+    rgba(255, 111, 163, 0.36) 35%,
+    rgba(255, 158, 110, 0.26) 68%,
+    rgba(107, 47, 187, 0.14) 100%
+  );
+}
+
+.copyright {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
+.copyright strong {
+  color: var(--text-cream);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.footer-bottom-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.edition-tag {
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  letter-spacing: 0.14em;
+  color: var(--vice-rose);
+  opacity: 0.88;
+  margin-right: 0.25rem;
+}
+
+.utility-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  padding: 0.44rem 0.82rem;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.09em;
+  color: var(--text-secondary);
+  text-decoration: none;
+  background: rgba(17, 11, 28, 0.65);
+  border: 1px solid rgba(255, 176, 196, 0.24);
+  cursor: pointer;
+  transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.utility-pill--accent {
+  color: var(--text-cream);
+  background: rgba(255, 111, 163, 0.14);
+  border-color: rgba(255, 176, 196, 0.34);
+}
+
+.utility-pill:hover,
+.utility-pill:focus-visible {
+  background: var(--grad-vice);
+  color: var(--bg-void);
+  border-color: transparent;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px -6px rgba(255, 111, 163, 0.55);
+  outline: none;
+}
+
+/* Toast */
+.link-toast {
+  position: fixed;
+  bottom: 1.5rem;
+  left: 50%;
+  width: max-content;
+  max-width: calc(100vw - 2rem);
+  transform: translate(-50%, 16px);
+  padding: 0.65rem 1.2rem;
+  border-radius: 14px;
+  text-align: center;
+  line-height: 1.4;
+  background: rgba(17, 13, 25, 0.96);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 176, 196, 0.38);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.68), 0 0 24px -6px rgba(255, 111, 163, 0.45);
+  color: var(--text-cream);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  letter-spacing: 0.04em;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 50;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.link-toast.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* ==========================================================================
+   Responsive Breakpoints
+   ========================================================================== */
+@media (max-width: 1080px) {
+  .csi-footer {
+    min-height: auto;
+  }
+
+  .garage-bg-layer,
+  .garage-stage {
+    inset: 0 0 auto 0;
+    height: 360px;
+  }
+
+  .garage-bg-layer {
+    background-position: 42% 68%;
+  }
+
+  .garage-scrim {
+    background:
+      linear-gradient(
+        180deg,
+        rgba(13, 9, 20, 0.22) 0%,
+        rgba(13, 9, 20, 0.06) 210px,
+        rgba(11, 8, 17, 0.78) 335px,
+        var(--bg-void) 365px
+      );
+  }
+
+  .footer-container {
+    padding-top: 0;
+  }
+
+  .customizer-dock {
+    max-width: 100%;
+    margin-top: 356px;
+    margin-bottom: 1rem;
+  }
+
+  .drag-hint {
+    bottom: 0.75rem;
+    left: 1rem;
+  }
+
+  .footer-main {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .footer-garage-spacer {
+    display: none;
+  }
+
+  .footer-links-zone {
+    margin-top: 0;
+  }
+
+  .car-actor {
+    width: clamp(240px, 56vw, 400px);
+  }
+
+  .links-grid {
+    grid-template-columns: repeat(4, minmax(120px, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  .garage-bg-layer,
+  .garage-stage {
+    height: 290px;
+  }
+
+  .garage-bg-layer {
+    background-position: 48% 72%;
+  }
+
+  .garage-scrim {
+    background:
+      linear-gradient(
+        180deg,
+        rgba(13, 9, 20, 0.22) 0%,
+        rgba(13, 9, 20, 0.06) 170px,
+        rgba(11, 8, 17, 0.78) 268px,
+        var(--bg-void) 295px
+      );
+  }
+
+  .customizer-dock {
+    margin-top: 286px;
+  }
+
+  .dock-header {
+    flex-wrap: wrap;
+    padding: 0.55rem 0.7rem;
+  }
+
+  .dock-tabs {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .dock-tab {
+    flex: 1;
+    text-align: center;
+    padding: 0.3rem 0.35rem;
+  }
+
+  .car-actor {
+    width: clamp(235px, 76vw, 320px);
+  }
+
+  .drag-hint {
+    bottom: 0.65rem;
+    font-size: 0.62rem;
+    padding: 0.32rem 0.68rem;
+  }
+
+  .links-grid {
+    grid-template-columns: repeat(2, minmax(130px, 1fr));
+    gap: 1.5rem 1.25rem;
+  }
+
+  .footer-bottom {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .footer-bottom-right {
+    width: 100%;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .edition-tag {
+    width: 100%;
+    margin-bottom: 0.15rem;
+  }
+
+  .link-toast {
+    bottom: 5.5rem;
+    font-size: 0.72rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
