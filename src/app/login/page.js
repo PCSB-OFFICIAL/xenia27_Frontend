@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Barlow, Barlow_Condensed, Yellowtail } from "next/font/google";
 import styles from "./login.module.css";
-
+import NeonCursor from "./NeonCursor";
 // Temporary Xenia '27 Heavy Minimal SVG Logo
 
 
@@ -148,6 +148,7 @@ export default function AuthPage() {
     <main
       className={`${styles.wrapper} ${barlow.variable} ${barlowCondensed.variable} ${yellowtail.variable}`}
     >
+      <NeonCursor />
       {/* ─── LEFT HALF: SWITCHES BETWEEN LOGIN & REGISTRATION ─── */}
      <section className={styles.leftPanel} aria-live="polite">
   {/* Top-Left Brand Logo Badge */}
