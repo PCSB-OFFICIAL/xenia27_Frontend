@@ -192,7 +192,14 @@ export function PhoneAction({ phone, eventTitle, contactLabel, children }) {
   );
 }
 
-export function EmailLink({ href, email, subject, className, ariaLabel, children }) {
+function encodeSubject(subject) {
+  return encodeURIComponent(subject).replace(/'/g, "%27");
+}
+
+export function EmailLink({ email, subject, className, ariaLabel, children }) {
+  const encodedSubject = encodeSubject(subject);
+  const mailtoHref = `mailto:${email}?subject=${encodedSubject}`;
+
   function handleClick(event) {
     // Preserve native modifier clicks (Ctrl/Cmd/Shift/Alt/middle-click) and mobile mailto: app behavior
     if (
@@ -208,13 +215,12 @@ export function EmailLink({ href, email, subject, className, ariaLabel, children
     }
 
     event.preventDefault();
-    const encodedSubject = encodeURIComponent(subject).replace(/'/g, "%27");
     const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(email)}&su=${encodedSubject}`;
     window.open(gmailUrl, "_blank", "noopener,noreferrer");
   }
 
   return (
-    <a href={href} className={className} aria-label={ariaLabel} onClick={handleClick}>
+    <a href={mailtoHref} className={className} aria-label={ariaLabel} onClick={handleClick}>
       {children}
     </a>
   );

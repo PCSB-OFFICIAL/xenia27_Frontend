@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -29,6 +29,34 @@ function isRouteActive(itemHref, currentPath) {
   );
 }
 
+const MOTION_STORAGE_KEY = "xenia-motion";
+const MOTION_CHANGE_EVENT = "xenia-motion-change";
+
+function subscribeMotion(onChange) {
+  if (typeof window === "undefined") return () => {};
+  const mql = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+  mql?.addEventListener("change", onChange);
+  window.addEventListener("storage", onChange);
+  window.addEventListener(MOTION_CHANGE_EVENT, onChange);
+  return () => {
+    mql?.removeEventListener("change", onChange);
+    window.removeEventListener("storage", onChange);
+    window.removeEventListener(MOTION_CHANGE_EVENT, onChange);
+  };
+}
+
+function getMotionEnabled() {
+  if (typeof window === "undefined") return true;
+  try {
+    const saved = window.localStorage.getItem(MOTION_STORAGE_KEY);
+    if (saved === "off") return false;
+    if (saved === "on") return true;
+  } catch {
+    // Ignore storage access errors in private browsing
+  }
+  return !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+}
+
 export default function Navbar({
   logoSrc,
   logoAlt = "XENIA'27",
@@ -41,74 +69,63 @@ export default function Navbar({
   const currentHref = activeHref ?? pathname ?? "";
   const [isOpen, setIsOpen] = useState(false);
   const [isHidden, setIsHidden] = useState(false);
-  const [motionEnabled, setMotionEnabled] = useState(true);
+  const motionEnabled = useSyncExternalStore(subscribeMotion, getMotionEnabled, () => true);
 
   const toggleRef = useRef(null);
-  const menuRef = useRef(null);
   const linkRefs = useRef([]);
   const motionBtnRef = useRef(null);
   const lastScrollY = useRef(0);
+  const isOpenRef = useRef(isOpen);
 
-  // Sync Motion preference from OS & localStorage after mount (SSR & React 19 lint-safe)
   useEffect(() => {
-    const rafId = window.requestAnimationFrame(() => {
-      try {
-        const saved = window.localStorage.getItem("xenia-motion");
-        if (saved === "off") {
-          setMotionEnabled(false);
-        } else if (
-          saved !== "on" &&
-          window.matchMedia &&
-          window.matchMedia("(prefers-reduced-motion: reduce)").matches
-        ) {
-          setMotionEnabled(false);
-        }
-      } catch {
-        // Ignore storage access errors in private browsing
-      }
-    });
-    return () => window.cancelAnimationFrame(rafId);
-  }, []);
+    isOpenRef.current = isOpen;
+  }, [isOpen]);
 
   const handleToggleMotion = () => {
-    setMotionEnabled((prev) => {
-      const next = !prev;
-      try {
-        window.localStorage.setItem("xenia-motion", next ? "on" : "off");
-      } catch {
-        // Ignore storage access errors
-      }
-      return next;
-    });
+    const next = !motionEnabled;
+    try {
+      window.localStorage.setItem(MOTION_STORAGE_KEY, next ? "on" : "off");
+    } catch {
+      // Ignore storage access errors
+    }
+    window.dispatchEvent(new Event(MOTION_CHANGE_EVENT));
   };
 
   // Hide navbar on scroll down, show on scroll up
   useEffect(() => {
     lastScrollY.current = window.scrollY;
+    let rafId = 0;
 
     const handleScroll = () => {
-      if (isOpen) {
-        setIsHidden(false);
-        return;
-      }
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = 0;
+        if (isOpenRef.current) {
+          setIsHidden(false);
+          return;
+        }
 
-      const currentY = window.scrollY;
-      const delta = currentY - lastScrollY.current;
+        const currentY = window.scrollY;
+        const delta = currentY - lastScrollY.current;
 
-      if (currentY <= 40) {
-        setIsHidden(false);
-      } else if (delta > 6) {
-        setIsHidden(true);
-      } else if (delta < -6) {
-        setIsHidden(false);
-      }
+        if (currentY <= 40) {
+          setIsHidden(false);
+        } else if (delta > 6) {
+          setIsHidden(true);
+        } else if (delta < -6) {
+          setIsHidden(false);
+        }
 
-      lastScrollY.current = currentY;
+        lastScrollY.current = currentY;
+      });
     };
 
     window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, [isOpen]);
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", handleScroll);
+    };
+  }, []);
 
   const closeMenu = useCallback(() => {
     setIsOpen(false);
@@ -212,7 +229,6 @@ export default function Navbar({
       </header>
 
       <nav
-        ref={menuRef}
         id="xenia-navigation-menu"
         className={`${styles.menu}${isOpen ? ` ${styles.menuOpen}` : ""}${reducedClass}`}
         aria-label="Primary Navigation"
@@ -224,7 +240,6 @@ export default function Navbar({
             alt=""
             fill
             sizes="100vw"
-            priority
             style={{ objectFit: "cover", objectPosition: "center top" }}
           />
         </div>

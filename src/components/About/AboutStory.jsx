@@ -57,7 +57,8 @@ function usePrefersReducedMotion() {
 
 function SplitTitle({ id, lines, accent, as = "h2", seen, reduced }) {
   const Tag = as;
-  const fullText = [...lines, accent].join(" ");
+  const lineList = lines.split("\n");
+  const fullText = `${lineList.join(" ")} ${accent}`;
   let charIndex = 0;
 
   const renderWords = (text, isAccent = false) =>
@@ -86,7 +87,7 @@ function SplitTitle({ id, lines, accent, as = "h2", seen, reduced }) {
 
   return (
     <Tag id={id} className={styles.title} aria-label={fullText}>
-      {lines.map((line, idx) => (
+      {lineList.map((line, idx) => (
         <span key={idx}>
           {renderWords(line)}
           <br aria-hidden="true" />
@@ -135,7 +136,6 @@ export default function AboutStory() {
   const [activeShot, setActiveShot] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
 
-  const viewportRef = useRef(null);
   const trackRef = useRef(null);
   const panelRefs = useRef([]);
   const routePathRef = useRef(null);
@@ -441,7 +441,6 @@ export default function AboutStory() {
     >
       <main id="about-story">
         <div
-          ref={viewportRef}
           className={`${styles.storyViewport}${isDragging ? ` ${styles.dragging}` : ""}`}
           onPointerDown={handleViewportPointerDown}
         >
@@ -461,7 +460,7 @@ export default function AboutStory() {
                 <SplitTitle
                   id="opening-title"
                   as="h1"
-                  lines={["Welcome", "to"]}
+                  lines={"Welcome\nto"}
                   accent="Xenia."
                   seen={seenPanels.has(0)}
                   reduced={reducedMotion}
@@ -493,7 +492,7 @@ export default function AboutStory() {
                 <div className={styles.kicker}>The flagship event &middot; 02 / 06</div>
                 <SplitTitle
                   id="xenia-title"
-                  lines={["What is"]}
+                  lines="What is"
                   accent="Xenia?"
                   seen={seenPanels.has(1)}
                   reduced={reducedMotion}
@@ -552,7 +551,7 @@ export default function AboutStory() {
                 <div className={styles.kicker}>The organisation &middot; 03 / 06</div>
                 <SplitTitle
                   id="pict-title"
-                  lines={["Meet"]}
+                  lines="Meet"
                   accent="PICT CSI"
                   seen={seenPanels.has(2)}
                   reduced={reducedMotion}
@@ -597,7 +596,7 @@ export default function AboutStory() {
                 <div className={styles.kicker}>The journey so far &middot; 04 / 06</div>
                 <SplitTitle
                   id="editions-title"
-                  lines={["Past"]}
+                  lines="Past"
                   accent="editions."
                   seen={seenPanels.has(3)}
                   reduced={reducedMotion}
@@ -638,7 +637,7 @@ export default function AboutStory() {
                 <div className={styles.kicker}>The people behind it &middot; 05 / 06</div>
                 <SplitTitle
                   id="team-title"
-                  lines={["Meet"]}
+                  lines="Meet"
                   accent="the team."
                   seen={seenPanels.has(4)}
                   reduced={reducedMotion}
@@ -684,7 +683,7 @@ export default function AboutStory() {
                 <div className={styles.kicker}>Your next move &middot; 06 / 06</div>
                 <SplitTitle
                   id="next-title"
-                  lines={["Pick your"]}
+                  lines="Pick your"
                   accent="event."
                   seen={seenPanels.has(5)}
                   reduced={reducedMotion}

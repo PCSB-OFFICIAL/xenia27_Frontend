@@ -5,11 +5,6 @@ function sanitizeTel(phone) {
   return phone.replace(/[^\d+]/g, "");
 }
 
-function buildMailtoHref(email, eventTitle) {
-  const subject = encodeURIComponent(`Xenia '27: ${eventTitle}`).replace(/'/g, "%27");
-  return `mailto:${email}?subject=${subject}`;
-}
-
 function BadgePersonSvg() {
   return (
     <svg viewBox="0 0 40 40" aria-hidden="true">
@@ -57,7 +52,6 @@ function MailIcon() {
 }
 
 export default function ContactCard({ event, index }) {
-  const mailtoHref = buildMailtoHref(event.email, event.title);
   const contacts = Array.isArray(event.contacts) ? event.contacts : [];
 
   return (
@@ -116,7 +110,6 @@ export default function ContactCard({ event, index }) {
         })}
 
         <EmailLink
-          href={mailtoHref}
           email={event.email}
           subject={`Xenia '27: ${event.title}`}
           className={styles.emailLink}
