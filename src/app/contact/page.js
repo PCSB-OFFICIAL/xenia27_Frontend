@@ -6,6 +6,7 @@ export const metadata = {
   description: "Reach out to event contacts for Xenia '27.",
 };
 
+// exporting contact page
 export default function ContactPage() {
   return <Contact events={EVENTS} />;
 }
