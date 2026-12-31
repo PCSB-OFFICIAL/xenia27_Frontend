@@ -1,7 +1,7 @@
 /* ============================================================================
    XENIA '27 CONTACT US — CSS MODULE
    Colors & 28deg background grid matched directly from the reference (1440x900).
-   Display font: Barlow Condensed (loaded via next/font/google in layout.js).
+   Display font: Barlow Condensed (loaded via next/font/google in src/app/contact/layout.js).
    ============================================================================ */
 
 .page {
@@ -40,9 +40,37 @@
   flex-direction: column;
   min-height: 100vh;
   min-height: 100svh;
+  overflow-x: hidden;
   background-color: var(--bg-solid);
   color: var(--text-primary);
   font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Scoped base rules so Contact stays pixel-identical without overriding Tailwind v4 */
+.page *,
+.page *::before,
+.page *::after {
+  box-sizing: border-box;
+}
+
+.page a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.page button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.page :focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
 }
 
 /* ============================================================================
@@ -174,7 +202,7 @@
   flex-direction: column;
   justify-content: flex-start;
   min-height: 0;
-  padding: clamp(10px, 1.6vh, 18px) clamp(14px, 1.3vw, 18px) clamp(8px, 1.3vh, 14px) clamp(14px, 1.25vw, 17px);
+  padding: clamp(10px, 1.5vh, 15px) clamp(14px, 1.3vw, 18px) clamp(6px, 1vh, 10px) clamp(14px, 1.25vw, 17px);
   background-color: var(--card-bg);
   overflow: hidden;
   scroll-margin-top: 24px;
@@ -260,12 +288,12 @@
 /* Card top row: dual overlapping badge avatar + uppercase event title */
 .cardHeader {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   display: flex;
   align-items: center;
   gap: clamp(10px, 0.95vw, 13px);
   min-height: calc(var(--badge-size) + var(--badge-offset-y));
-  margin-bottom: clamp(4px, 0.8vh, 8px);
+  margin-bottom: 0;
   --badge-size: clamp(30px, 4.3vh, 40px);
   --badge-offset-x: calc(var(--badge-size) * 0.85);
   --badge-offset-y: calc(var(--badge-size) * 0.15);
@@ -346,7 +374,7 @@
   display: flex;
   flex-direction: column;
   gap: 0;
-  margin-top: auto;
+  margin-top: -7px;
 }
 
 .phoneRow {
@@ -718,13 +746,13 @@
 
   .card {
     min-height: 0;
-    padding: 16px 16px 12px;
+    padding: 14px 16px 10px;
   }
 
   .cardHeader {
     --badge-size: 38px;
     gap: 12px;
-    margin-bottom: 6px;
+    margin-bottom: 0;
   }
 
   .eventTitle {
