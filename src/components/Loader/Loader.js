@@ -38,7 +38,7 @@ export default function Loader({ ready, onLeave }) {
         </div>
       </div>
       <noscript>
-        <style>{`.${styles.loader}{display:none}`}</style>
+        <style>{`.${styles.loader}{display:none}html{overflow:visible!important}`}</style>
       </noscript>
     </div>
   );
