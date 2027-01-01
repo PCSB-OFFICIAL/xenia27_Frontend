@@ -1,4 +1,5 @@
 import Contact from "@/components/Contact/Contact";
+import Footer from "@/components/Footer/Footer";
 import { EVENTS } from "@/components/Contact/events";
 
 export const metadata = {
@@ -12,5 +13,10 @@ export const viewport = {
 
 // exporting contact page
 export default function ContactPage() {
-  return <Contact events={EVENTS} />;
+  return (
+    <>
+      <Contact events={EVENTS} />
+      <Footer />
+    </>
+  );
 }
