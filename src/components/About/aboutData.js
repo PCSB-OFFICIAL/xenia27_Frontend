@@ -8,9 +8,33 @@ export const ROUTE_STOPS = [
 ];
 
 export const MODE_CHIPS = [
-  { id: 0, label: "Everything" },
-  { id: 1, label: "Technical" },
-  { id: 2, label: "Non-technical" },
+  {
+    id: 0,
+    label: "Everything",
+    image: "/images/about/mode-everything.webp",
+    alt: "Polished silver Xenia keychain representing all events",
+    width: 677,
+    height: 900,
+    scaleClass: "modeArtEverything",
+  },
+  {
+    id: 1,
+    label: "Technical",
+    image: "/images/about/mode-technical.webp",
+    alt: "Futuristic laptop representing technical events",
+    width: 1000,
+    height: 667,
+    scaleClass: "modeArtTechnical",
+  },
+  {
+    id: 2,
+    label: "Non-technical",
+    image: "/images/about/mode-nontechnical.webp",
+    alt: "Creative trophy representing non-technical events",
+    width: 864,
+    height: 900,
+    scaleClass: "modeArtNontechnical",
+  },
 ];
 
 export const FACTS = [
@@ -33,3 +57,15 @@ export const CREW_CARDS = [
   { id: "core-3", role: "Core committee", name: "Name coming soon" },
   { id: "faculty", role: "Faculty coordinator", name: "Name coming soon" },
 ];
+
+export const TERMINAL_TEXT = [
+  ">>> import xenia",
+  '>>> club = "PICT CSI"',
+  '>>> for skill in ["code", "build", "compete"]:',
+  "...     print(skill)",
+  "code",
+  "build",
+  "compete",
+  ">>> xenia.pick_event()",
+  "Ready. Find your event!",
+].join("\n");

@@ -1,8 +1,16 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import Image from "next/image";
 import Link from "next/link";
-import { CREW_CARDS, EDITION_TILES, FACTS, MODE_CHIPS, ROUTE_STOPS } from "./aboutData";
+import {
+  CREW_CARDS,
+  EDITION_TILES,
+  FACTS,
+  MODE_CHIPS,
+  ROUTE_STOPS,
+  TERMINAL_TEXT,
+} from "./aboutData";
 import styles from "./AboutStory.module.css";
 
 const WIDE_QUERY = "(min-width: 1024px)";
@@ -42,6 +50,9 @@ function subscribeMotionPref(onChange) {
 function getMotionPref() {
   if (typeof window === "undefined") return false;
   try {
+    const navbarPref = window.localStorage.getItem("xenia-motion");
+    if (navbarPref === "off") return true;
+    if (navbarPref === "on") return false;
     const saved = window.localStorage.getItem("motion");
     if (saved === "reduced") return true;
     if (saved === "full") return false;
@@ -121,6 +132,82 @@ function StatValue({ item, active, reduced }) {
   return <strong className={styles.factValue}>{item.text ?? display}</strong>;
 }
 
+function ParachuteCrate({ innerRef }) {
+  return (
+    <svg
+      ref={innerRef}
+      className={styles.dropCrate}
+      viewBox="0 0 80 100"
+      aria-hidden="true"
+      stroke="#140d22"
+      strokeWidth="2.5"
+      strokeLinejoin="round"
+    >
+      <path
+        d="M4 36Q8 4 40 4t36 32q-12-8-24 0-12-8-24 0-12-8-24 0z"
+        fill="#FF5CA8"
+      />
+      <path
+        d="M4 36 28 68M28 36l6 32M52 36l-6 32M76 36 52 68"
+        fill="none"
+        stroke="#fff5fa"
+        strokeWidth="1.5"
+      />
+      <rect x="22" y="66" width="36" height="30" rx="3" fill="#A874FF" />
+      <text
+        x="40"
+        y="86"
+        textAnchor="middle"
+        fill="#fff"
+        stroke="none"
+        style={{ font: "700 15px sans-serif" }}
+      >
+        X27
+      </text>
+    </svg>
+  );
+}
+
+function CodeTerminal({ active, reduced }) {
+  const [typedLen, setTypedLen] = useState(0);
+
+  useEffect(() => {
+    if (reduced || !active) return;
+    let timerId = 0;
+
+    const tick = (current) => {
+      const next = current >= TERMINAL_TEXT.length ? 0 : current + 1;
+      setTypedLen(next);
+      timerId = window.setTimeout(
+        () => tick(next),
+        next === TERMINAL_TEXT.length ? 2500 : 48,
+      );
+    };
+
+    timerId = window.setTimeout(() => tick(0), 250);
+    return () => window.clearTimeout(timerId);
+  }, [active, reduced]);
+
+  const text = reduced ? TERMINAL_TEXT : TERMINAL_TEXT.slice(0, typedLen);
+
+  return (
+    <div className={styles.dev} aria-hidden="true">
+      <b className={styles.devGlyph}>&lt;/&gt;</b>
+      <b className={styles.devGlyph}>&#123; &#125;</b>
+      <b className={styles.devGlyph}>&gt;_</b>
+      <div className={styles.term}>
+        <div className={styles.termHeader}>
+          <i />
+          <i />
+          <i />
+          <span>xenia.py</span>
+        </div>
+        <pre className={styles.termBody}>{text}</pre>
+      </div>
+    </div>
+  );
+}
+
 export default function AboutStory() {
   const isWide = useMediaQuery(WIDE_QUERY, false);
   const reducedMotion = usePrefersReducedMotion();
@@ -138,6 +225,9 @@ export default function AboutStory() {
 
   const trackRef = useRef(null);
   const panelRefs = useRef([]);
+  const flightLayerRef = useRef(null);
+  const planeRef = useRef(null);
+  const dropRefs = useRef([]);
   const routePathRef = useRef(null);
   const routeStopsRef = useRef(null);
   const routeYouRef = useRef(null);
@@ -155,6 +245,89 @@ export default function AboutStory() {
     len: 1,
   });
   const dragRef = useRef(null);
+
+  // Slide 1: Flying pink plane dropping 3 X27 parachute crates
+  useEffect(() => {
+    if (reducedMotion) return;
+    const layer = flightLayerRef.current;
+    const plane = planeRef.current;
+    const drops = dropRefs.current.filter(Boolean);
+    if (!layer || !plane || !drops.length || typeof plane.animate !== "function") return;
+
+    const anims = [];
+    const runFlight = () => {
+      anims.forEach((a) => a.cancel());
+      anims.length = 0;
+
+      const W = layer.clientWidth;
+      const H = layer.clientHeight;
+      if (!W || !H) return;
+
+      const small = W < 1024;
+      const pw = small ? Math.min(W * (W <= 600 ? 0.56 : 0.44), H * 0.6) : Math.min(480, Math.max(220, W * 0.3));
+      const ph = pw * 0.42;
+      plane.style.width = `${pw}px`;
+
+      const y = small ? 82 : Math.max(84, H * 0.12);
+      const END = small ? W + pw * 0.5 : W * 0.88 + 40;
+      const x1 = END - pw;
+      const FLY = small ? 3600 : 4200;
+      const FALL = 2800;
+      const timeAt = (x) => (FLY * (x + pw)) / Math.max(1, x1 + pw);
+      const at = (x, yy, r = 0) => `translate(${x}px, ${yy}px) rotate(${r}deg)`;
+
+      const dropStops = small ? [0.18, 0.44, 0.7] : [0.22, 0.4, 0.58];
+      const releases = dropStops.map((f) => Math.max(0, timeAt(W * f - pw / 2)));
+      const EXIT = releases[2] + FALL;
+      const TOTAL = EXIT + 900;
+      const off = (t) => clamp(t / TOTAL, 0, 1);
+      const fade = small ? 0.7 : 0.78;
+
+      anims.push(
+        plane.animate(
+          [
+            { transform: at(-pw, y, -2), opacity: 1 },
+            { transform: at(-pw + (x1 + pw) * fade, y, -2), opacity: 1, offset: fade },
+            { transform: at(x1, y, -2), opacity: 0 },
+          ],
+          { duration: FLY, fill: "forwards" },
+        ),
+      );
+
+      drops.forEach((drop, idx) => {
+        const x = W * dropStops[idx] - 32;
+        const t = releases[idx];
+        const y0 = y + ph * 0.6;
+        const y1 = H * (0.68 + (idx % 2) * 0.06);
+        const kf = (time, dx, f, r, op) => ({
+          transform: at(x + dx, y0 + (y1 - y0) * f, r),
+          opacity: op,
+          offset: off(time),
+        });
+        anims.push(
+          drop.animate(
+            [
+              kf(0, 0, 0, 0, 0),
+              kf(t, 0, 0, 0, 0),
+              kf(t + 80, 0, 0, 0, 1),
+              kf(t + FALL * 0.35, 14, 0.35, 8, 1),
+              kf(t + FALL * 0.7, -12, 0.7, -6, 1),
+              kf(t + FALL, 0, 1, 0, 1),
+              kf(EXIT, 0, 1, 0, 1),
+              kf(TOTAL, 0, 1, 0, 0),
+            ],
+            { duration: TOTAL, fill: "forwards" },
+          ),
+        );
+      });
+    };
+
+    const initId = window.requestAnimationFrame(runFlight);
+    return () => {
+      window.cancelAnimationFrame(initId);
+      anims.forEach((a) => a.cancel());
+    };
+  }, [reducedMotion]);
 
   const toRoute = useCallback((scrollPos) => {
     const { anchors } = metricsRef.current;
@@ -242,7 +415,6 @@ export default function AboutStory() {
     drawHorizontal();
   }, [drawHorizontal, isHorizontal]);
 
-  // Measure & sync horizontal track on desktop full-motion mode
   useEffect(() => {
     if (!isHorizontal) {
       if (photoParallaxRef.current) photoParallaxRef.current.style.translate = "";
@@ -293,7 +465,6 @@ export default function AboutStory() {
     };
   }, [drawHorizontal, isHorizontal, measureHorizontal]);
 
-  // Reveal panels vertically on mobile / tablet / reduced-motion mode
   useEffect(() => {
     if (isHorizontal) return;
     const panels = panelRefs.current.filter(Boolean);
@@ -339,7 +510,6 @@ export default function AboutStory() {
     activeIndexRef.current = activeIndex;
   }, [activeIndex]);
 
-  // Keyboard arrows on desktop horizontal track
   useEffect(() => {
     if (!isHorizontal) return;
     const onKeyDown = (event) => {
@@ -357,7 +527,6 @@ export default function AboutStory() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [goToPanel, isHorizontal]);
 
-  // Pointer drag + ambient glow (desktop full-motion only)
   useEffect(() => {
     if (!isHorizontal) return;
 
@@ -433,6 +602,7 @@ export default function AboutStory() {
     setActiveShot((prev) => (prev + delta + EDITION_TILES.length) % EDITION_TILES.length);
   };
 
+  const activeMode = MODE_CHIPS[mode] || MODE_CHIPS[0];
   const statusText =
     visitedPanels.size >= ROUTE_STOPS.length
       ? "Route complete"
@@ -450,7 +620,7 @@ export default function AboutStory() {
           onPointerDown={handleViewportPointerDown}
         >
           <div ref={trackRef} className={styles.storyTrack}>
-            {/* Panel 1: Opening */}
+            {/* Panel 1: Opening + Collage + Flying Plane */}
             <section
               ref={(el) => {
                 panelRefs.current[0] = el;
@@ -460,7 +630,39 @@ export default function AboutStory() {
               aria-labelledby="opening-title"
             >
               <div className={styles.mobileRoute} aria-hidden="true" />
-              <div className={styles.panelContent}>
+              <div ref={flightLayerRef} className={styles.flightLayer} aria-hidden="true">
+                <div ref={planeRef} className={styles.plane}>
+                  <Image
+                    src="/images/about/plane.webp"
+                    alt=""
+                    width={800}
+                    height={333}
+                    unoptimized
+                    className={styles.planeImg}
+                  />
+                </div>
+                {[0, 1, 2].map((idx) => (
+                  <ParachuteCrate
+                    key={idx}
+                    innerRef={(el) => {
+                      dropRefs.current[idx] = el;
+                    }}
+                  />
+                ))}
+              </div>
+
+              <div className={styles.openingPhoto}>
+                <Image
+                  src="/images/about/opening-collage.webp"
+                  alt="Xenia and PICT CSI illustrated collage"
+                  width={1109}
+                  height={1200}
+                  loading="eager"
+                  className={styles.openingPhotoImg}
+                />
+              </div>
+
+              <div className={`${styles.panelContent} ${styles.openingContent}`}>
                 <div className={styles.kicker}>PICT CSI &times; Xenia &apos;27 &middot; 01 / 06</div>
                 <SplitTitle
                   id="opening-title"
@@ -483,7 +685,7 @@ export default function AboutStory() {
               </div>
             </section>
 
-            {/* Panel 2: What is Xenia? */}
+            {/* Panel 2: What is Xenia? + Mode Cutout Artworks */}
             <section
               ref={(el) => {
                 panelRefs.current[1] = el;
@@ -512,7 +714,9 @@ export default function AboutStory() {
                     <button
                       key={chip.id}
                       type="button"
-                      className={`${styles.chip}${mode === chip.id ? ` ${styles.chipActive}` : ""}`}
+                      className={`${styles.missionChip}${
+                        mode === chip.id ? ` ${styles.missionChipActive}` : ""
+                      }`}
                       aria-pressed={mode === chip.id}
                       onClick={() => setMode(chip.id)}
                     >
@@ -521,23 +725,16 @@ export default function AboutStory() {
                   ))}
                 </div>
               </div>
-              <div
-                className={styles.panelPhoto}
-                role="img"
-                aria-label="Xenia event artwork placeholder — replace with an original wide event photograph"
-              >
-                <span
-                  className={`${styles.tint} ${styles.tintBlue}${
-                    mode === 1 ? ` ${styles.tintActive}` : ""
-                  }`}
-                />
-                <span
-                  className={`${styles.tint} ${styles.tintPink}${
-                    mode === 2 ? ` ${styles.tintActive}` : ""
-                  }`}
-                />
-                <span
-                  className={`${styles.wipe}${seenPanels.has(1) ? ` ${styles.wipeOpen}` : ""}`}
+
+              <div className={styles.xeniaArtwork}>
+                <Image
+                  key={activeMode.id}
+                  src={activeMode.image}
+                  alt={activeMode.alt}
+                  width={activeMode.width}
+                  height={activeMode.height}
+                  unoptimized
+                  className={`${styles.modeArt} ${styles[activeMode.scaleClass]}`}
                 />
               </div>
             </section>
@@ -577,13 +774,15 @@ export default function AboutStory() {
               </div>
               <div
                 ref={photoParallaxRef}
-                className={styles.panelPhoto}
+                className={`${styles.panelPhoto} ${styles.pictImageBox}`}
                 role="img"
                 aria-label="Placeholder for an original PICT CSI group photograph"
               >
-                <span
-                  className={`${styles.wipe}${seenPanels.has(2) ? ` ${styles.wipeOpen}` : ""}`}
-                />
+                <div className={styles.pictImageLabel}>
+                  <span aria-hidden="true">+</span>
+                  <strong>PICT CSI GROUP PHOTO</strong>
+                  <small>Coming soon</small>
+                </div>
               </div>
             </section>
 
@@ -597,7 +796,7 @@ export default function AboutStory() {
               aria-labelledby="editions-title"
             >
               <div className={styles.mobileRoute} aria-hidden="true" />
-              <div className={styles.panelContent}>
+              <div className={`${styles.panelContent} ${styles.editionsContent}`}>
                 <div className={styles.kicker}>The journey so far &middot; 04 / 06</div>
                 <SplitTitle
                   id="editions-title"
@@ -666,15 +865,15 @@ export default function AboutStory() {
                       aria-pressed={flipped}
                       onClick={() => toggleCard(card.id)}
                     >
-                      <span className={styles.cardFace + " " + styles.cardFront}>{card.role}</span>
-                      <span className={styles.cardFace + " " + styles.cardBack}>{card.name}</span>
+                      <span className={`${styles.cardFace} ${styles.cardFront}`}>{card.role}</span>
+                      <span className={`${styles.cardFace} ${styles.cardBack}`}>{card.name}</span>
                     </button>
                   );
                 })}
               </div>
             </section>
 
-            {/* Panel 6: Next stop */}
+            {/* Panel 6: Next stop + Code Terminal */}
             <section
               ref={(el) => {
                 panelRefs.current[5] = el;
@@ -701,6 +900,8 @@ export default function AboutStory() {
                   Contact Us
                 </Link>
               </div>
+
+              <CodeTerminal active={seenPanels.has(5)} reduced={reducedMotion} />
             </section>
           </div>
 
