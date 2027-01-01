@@ -1,0 +1,45 @@
+.cover {
+  position: fixed;
+  inset: 0;
+  z-index: 999; /* directly beneath the loader */
+  background: #0c0d1b;
+  transition: opacity 1.2s ease-in-out;
+}
+
+.cover[data-ended="true"] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+html:has(.cover[data-ended="false"]) {
+  overflow: clip;
+}
+
+.video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.skip {
+  position: absolute;
+  right: max(24px, env(safe-area-inset-right));
+  bottom: max(24px, env(safe-area-inset-bottom));
+  min-height: 44px;
+  padding: 0 20px;
+  border: 1px solid rgb(255 255 255 / 0.45);
+  border-radius: 999px;
+  background: rgb(12 13 27 / 0.65);
+  color: #fff;
+  font: 600 17px/1 var(--font-barlow-condensed), sans-serif;
+  cursor: pointer;
+}
+
+.skip:hover {
+  background: rgb(12 13 27 / 0.9);
+}
+
+.skip:focus-visible {
+  outline: 2px solid #ffb2c6;
+  outline-offset: 3px;
+}

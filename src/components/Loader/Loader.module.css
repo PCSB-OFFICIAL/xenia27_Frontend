@@ -1,0 +1,95 @@
+/* Colours and 2.15s timing match the loader on rockstargames.com/VI. */
+.loader {
+  --cycle: 2.15s;
+  --outline: #1f1f38;
+  --outline-lit: #38365d;
+  --sweep-pink: #ffb2c6;
+  --sweep-lavender: #988bd0;
+
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(189deg, #1f1f38 0.55%, #18182d 30.38%, #111222 65.19%, #0c0d1b 100%);
+}
+
+/* No scrolling the page behind the cover. */
+html:has(.loader[data-phase="loading"]) {
+  overflow: clip;
+}
+
+.mark {
+  position: relative;
+  width: clamp(220px, 30vw, 440px);
+}
+
+.glow,
+.outline {
+  position: absolute;
+  inset: 0;
+}
+
+.glow {
+  background: var(--mark) center / contain no-repeat;
+  filter: drop-shadow(0 0 4px var(--outline-lit));
+  animation: glow var(--cycle) cubic-bezier(0.455, 0.03, 0.515, 0.955) infinite both;
+}
+
+/* Everything in here shows only through the letter outlines. */
+.outline {
+  overflow: hidden;
+  mask: var(--mark) center / contain no-repeat;
+  animation: outline var(--cycle) cubic-bezier(0.455, 0.03, 0.515, 0.955) infinite both;
+}
+
+.sweep {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, var(--sweep-lavender) 30%, var(--sweep-pink) 75%, transparent);
+  animation: sweep var(--cycle) cubic-bezier(0.77, 0, 0.175, 1) infinite both;
+}
+
+/* The mark goes first, then the cover slowly dissolves into what is behind. */
+.loader[data-phase="leaving"] {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 2s ease-in-out 0.4s;
+}
+
+.loader[data-phase="leaving"] .mark {
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+@keyframes glow {
+  0%, 22%, 92%, 100% { opacity: 0.2; }
+  42% { opacity: 1; }
+}
+
+@keyframes outline {
+  0%, 22%, 92%, 100% { background-color: var(--outline); }
+  42% { background-color: var(--outline-lit); }
+}
+
+@keyframes sweep {
+  0% { transform: translateX(-140%) skewX(-35deg); }
+  92%, 100% { transform: translateX(260%) skewX(-35deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glow {
+    animation: none;
+  }
+
+  .outline {
+    animation: none;
+    background-color: var(--sweep-lavender);
+  }
+
+  /* Hidden, not removed: its cycle still tells the loader when to leave. */
+  .sweep {
+    opacity: 0;
+  }
+}
