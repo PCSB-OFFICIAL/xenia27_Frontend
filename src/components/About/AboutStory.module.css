@@ -1,0 +1,1308 @@
+.aboutPage {
+  --bg: #0b0c1a;
+  --surface: #16172d;
+  --text: #ffffff;
+  --muted: #c9c3ea;
+  --active: #fff3b0;
+  --pink: #ff5ca8;
+  --violet: #a874ff;
+  --lime: #7cff4f;
+  --blue: #4d6bff;
+  --gutter: clamp(20px, 5vw, 56px);
+  --ease: cubic-bezier(0.22, 0.75, 0.25, 1);
+
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  color: var(--text);
+  font-family: var(--font-barlow), "Barlow", Arial, sans-serif;
+  font-size: 18px;
+  line-height: 1.55;
+  background:
+    radial-gradient(ellipse at 85% 40%, rgba(168, 116, 255, 0.2), transparent 40%),
+    radial-gradient(ellipse at 12% 75%, rgba(255, 92, 168, 0.14), transparent 44%),
+    var(--bg);
+  overflow-x: clip;
+}
+
+.aboutPage button:focus-visible,
+.aboutPage a:focus-visible {
+  outline: 2px solid var(--violet);
+  outline-offset: 2px;
+}
+
+.storyViewport {
+  position: relative;
+  width: 100%;
+  overflow: visible;
+}
+
+.storyTrack {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  background:
+    radial-gradient(ellipse at 18% 20%, rgba(168, 116, 255, 0.16), transparent 34%),
+    radial-gradient(ellipse at 72% 78%, rgba(255, 92, 168, 0.12), transparent 36%),
+    var(--bg);
+}
+
+.panel {
+  position: relative;
+  flex: 0 0 auto;
+  width: 100%;
+  min-height: 620px;
+  padding: 96px var(--gutter) 80px calc(var(--gutter) + 36px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+  border-bottom: 1px solid rgba(201, 195, 234, 0.12);
+}
+
+.panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.08;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+  background-size: 32px 32px;
+  mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent);
+}
+
+.panel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background: linear-gradient(115deg, transparent 12%, rgba(255, 92, 168, 0.04) 48%, transparent 82%);
+}
+
+.panelOpening {
+  background: radial-gradient(ellipse at 78% 48%, rgba(255, 92, 168, 0.2), transparent 42%);
+}
+
+.panelXenia {
+  background: radial-gradient(ellipse at 78% 50%, rgba(168, 116, 255, 0.2), transparent 44%);
+}
+
+.panelPict {
+  background: radial-gradient(ellipse at 72% 40%, rgba(77, 107, 255, 0.2), transparent 46%);
+}
+
+.panelEditions {
+  background: radial-gradient(ellipse at 55% 50%, rgba(77, 107, 255, 0.18), transparent 56%);
+}
+
+.panelTeam {
+  background: radial-gradient(ellipse at 80% 50%, rgba(255, 92, 168, 0.18), transparent 46%);
+}
+
+.panelNext {
+  background: radial-gradient(ellipse at 70% 50%, rgba(168, 116, 255, 0.22), transparent 44%);
+}
+
+.panelContent {
+  position: relative;
+  z-index: 2;
+  max-width: 850px;
+}
+
+.kicker {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--lime);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.kicker::before {
+  content: "";
+  width: 24px;
+  height: 1px;
+  background: var(--lime);
+}
+
+.title {
+  margin: 20px 0;
+  font-family: var(--font-barlow-condensed), "Barlow Condensed", Impact, sans-serif;
+  font-size: clamp(3.5rem, 13vw, 6.5rem);
+  font-weight: 700;
+  line-height: 0.9;
+  letter-spacing: -0.025em;
+  text-transform: uppercase;
+  max-width: 900px;
+}
+
+.accentWord {
+  color: var(--pink);
+}
+
+.wordWrap {
+  display: inline-block;
+  white-space: nowrap;
+  overflow: hidden;
+  vertical-align: top;
+  padding: 0.04em 0.06em 0.1em 0;
+  margin: 0 -0.06em -0.1em 0;
+}
+
+.char {
+  display: inline-block;
+  transition: transform 0.75s var(--ease);
+}
+
+.charHidden {
+  transform: translateY(110%);
+}
+
+.bodyCopy {
+  margin: 0;
+  max-width: 600px;
+  color: var(--muted);
+  font-size: clamp(16px, 1.4vw, 18px);
+  line-height: 1.55;
+}
+
+.scrollCue {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 32px;
+  color: var(--active);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  transition: opacity 0.25s ease;
+}
+
+.scrollCueHidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.scrollCueArrow {
+  font-size: 22px;
+  animation: bobVertical 1.2s ease-in-out infinite;
+}
+
+@keyframes bobVertical {
+  50% {
+    transform: translateY(6px);
+  }
+}
+
+@keyframes bobHorizontal {
+  50% {
+    transform: translateX(7px);
+  }
+}
+
+/* Visual placeholders */
+.panelPhoto {
+  position: relative;
+  width: 100%;
+  height: 240px;
+  margin-top: 28px;
+  border: 1px solid rgba(201, 195, 234, 0.28);
+  box-shadow: 0 24px 72px rgba(0, 0, 0, 0.45);
+  background:
+    radial-gradient(circle at 70% 28%, rgba(255, 92, 168, 0.28), transparent 32%),
+    linear-gradient(145deg, rgba(168, 116, 255, 0.35), rgba(22, 23, 45, 0.92) 60%, var(--bg)),
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.04) 0 1px, transparent 1px 18px);
+  overflow: hidden;
+  z-index: 1;
+}
+
+.panelPhoto::before {
+  content: "XENIA / 27";
+  position: absolute;
+  right: 16px;
+  bottom: 14px;
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  z-index: 2;
+}
+
+.panelPhoto::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, transparent 25%, rgba(255, 255, 255, 0.09) 50%, transparent 70%);
+  transform: translateX(-100%);
+  animation: shimmer 5s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  60%,
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.wipe {
+  position: absolute;
+  inset: 0;
+  background: var(--surface);
+  transform-origin: right;
+  transition: transform 0.9s var(--ease);
+  z-index: 3;
+}
+
+.wipeOpen {
+  transform: scaleX(0);
+}
+
+.tint {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.5s var(--ease);
+  z-index: 1;
+}
+
+.tintBlue {
+  background: radial-gradient(circle at 30% 60%, rgba(77, 107, 255, 0.65), transparent 70%);
+}
+
+.tintPink {
+  background: radial-gradient(circle at 70% 40%, rgba(255, 92, 168, 0.65), transparent 70%);
+}
+
+.tintActive {
+  opacity: 1;
+}
+
+/* Mode chips */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 24px;
+}
+
+.chip {
+  min-height: 44px;
+  padding: 0 20px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.chip:hover {
+  border-color: var(--violet);
+}
+
+.chipActive {
+  background: var(--pink);
+  border-color: var(--pink);
+  color: var(--bg);
+}
+
+/* Facts */
+.factRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.fact {
+  flex: 1 1 calc(50% - 8px);
+  min-width: 140px;
+  padding: 16px 18px;
+  border-left: 2px solid var(--pink);
+  background: rgba(22, 23, 45, 0.72);
+}
+
+.factValue {
+  display: block;
+  font-family: var(--font-barlow-condensed), "Barlow Condensed", Impact, sans-serif;
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 0.95;
+}
+
+.factLabel {
+  display: block;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 14px;
+  letter-spacing: 0.04em;
+}
+
+/* Editions grid */
+.editionGrid {
+  position: relative;
+  width: 100%;
+  height: 280px;
+  margin-top: 28px;
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 8px;
+  z-index: 1;
+}
+
+.editionTile {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(201, 195, 234, 0.3);
+  background: linear-gradient(145deg, rgba(168, 116, 255, 0.35), var(--surface) 65%, var(--bg));
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+  display: flex;
+  align-items: flex-end;
+  padding: 12px;
+  color: var(--text);
+  text-align: left;
+  cursor: zoom-in;
+  min-height: 100px;
+  transition: transform 0.2s var(--ease), border-color 0.2s ease;
+}
+
+.editionTile:nth-child(1) {
+  grid-row: span 2;
+}
+
+.editionTile:nth-child(2) {
+  background: linear-gradient(145deg, rgba(255, 92, 168, 0.35), var(--surface));
+}
+
+.editionTile:nth-child(3) {
+  background: linear-gradient(145deg, rgba(124, 255, 79, 0.22), rgba(77, 107, 255, 0.28));
+}
+
+.editionTile:nth-child(4) {
+  background: linear-gradient(145deg, rgba(77, 107, 255, 0.4), var(--surface));
+}
+
+.editionTile:nth-child(5) {
+  background: linear-gradient(145deg, rgba(255, 92, 168, 0.28), rgba(168, 116, 255, 0.3));
+}
+
+.editionTile:hover,
+.editionTile:focus-visible {
+  transform: scale(1.04) rotate(1.5deg);
+  border-color: var(--pink);
+  z-index: 2;
+}
+
+.editionLabel {
+  font-family: var(--font-barlow-condensed), "Barlow Condensed", Impact, sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  text-transform: uppercase;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+}
+
+/* Team flip cards */
+.crew {
+  position: relative;
+  width: 100%;
+  min-height: 240px;
+  margin-top: 28px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-auto-rows: minmax(112px, 1fr);
+  gap: 16px;
+  z-index: 1;
+}
+
+.card {
+  position: relative;
+  border: 0;
+  background: none;
+  color: var(--text);
+  perspective: 800px;
+  cursor: pointer;
+  padding: 0;
+  transition: opacity 0.45s var(--ease);
+}
+
+.cardHidden {
+  opacity: 0;
+}
+
+.cardFace {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  text-align: center;
+  background: var(--surface);
+  border-top: 3px solid var(--pink);
+  font-size: 16px;
+  font-weight: 500;
+  backface-visibility: hidden;
+  transition: transform 0.5s var(--ease);
+}
+
+.cardBack {
+  transform: rotateY(180deg);
+  background: #231a40;
+  color: var(--active);
+}
+
+.cardFlipped .cardFront {
+  transform: rotateY(180deg);
+}
+
+.cardFlipped .cardBack {
+  transform: rotateY(0);
+}
+
+/* CTA */
+.ctaLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  margin-top: 28px;
+  padding: 12px 28px;
+  border-radius: 999px;
+  background: var(--pink);
+  color: var(--bg);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: transform 0.2s var(--ease), background 0.2s ease;
+}
+
+.ctaLink:hover {
+  transform: translateY(-2px);
+  background: var(--active);
+}
+
+/* Mobile / Reduced-motion vertical route rail */
+.mobileRoute {
+  display: block;
+  position: absolute;
+  left: var(--gutter);
+  top: 0;
+  bottom: 0;
+  width: 24px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.mobileRoute::before {
+  content: "";
+  position: absolute;
+  left: 11px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: linear-gradient(var(--blue), rgba(77, 107, 255, 0.22));
+}
+
+.mobileRoute::after {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: 104px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--active);
+  box-shadow: 0 0 0 6px rgba(77, 107, 255, 0.28);
+}
+
+/* Desktop horizontal GPS route bar (hidden in vertical mode) */
+.routeUi {
+  display: none;
+}
+
+.routeSvg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.routeBase {
+  stroke: rgba(255, 255, 255, 0.22);
+  stroke-width: 2;
+  fill: none;
+}
+
+.routeProgress {
+  stroke: var(--blue);
+  stroke-width: 3;
+  fill: none;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 6px rgba(77, 107, 255, 0.9));
+}
+
+.routeStops {
+  position: relative;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.routeStop {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.routeStop::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--text);
+  border: 2px solid var(--blue);
+  box-shadow: 0 0 0 4px rgba(77, 107, 255, 0.24);
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.routeStop:hover::before {
+  transform: scale(1.35);
+}
+
+.routeStopVisited::before {
+  background: var(--pink);
+}
+
+.routeStopCurrent::before {
+  background: var(--active);
+  transform: scale(1.45);
+  box-shadow: 0 0 0 7px rgba(77, 107, 255, 0.28);
+}
+
+.routeStopPulse::before {
+  animation: pulseStop 0.9s ease-out 1;
+}
+
+@keyframes pulseStop {
+  50% {
+    transform: scale(2.4);
+  }
+}
+
+.routeStopLabel {
+  position: absolute;
+  bottom: 36px;
+  white-space: nowrap;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+
+.routeYou {
+  position: absolute;
+  left: 4px;
+  top: 14px;
+  width: 26px;
+  height: 26px;
+  background: var(--active);
+  clip-path: polygon(0 0, 100% 50%, 0 100%, 25% 50%);
+  z-index: 2;
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+.routeMeta {
+  position: absolute;
+  right: 0;
+  bottom: -22px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* Pointer ambient glow (desktop full-motion only) */
+.glow {
+  position: fixed;
+  left: -200px;
+  top: -200px;
+  width: 400px;
+  height: 400px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 3;
+  background: radial-gradient(rgba(168, 116, 255, 0.22), transparent 65%);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+/* Lightbox dialog */
+.dialog {
+  margin: auto;
+  width: min(90vw, 800px);
+  padding: 24px;
+  border: 0;
+  border-top: 3px solid var(--pink);
+  background: var(--surface);
+  color: var(--text);
+  text-align: center;
+}
+
+.dialog::backdrop {
+  background: rgba(11, 12, 26, 0.9);
+}
+
+.shot {
+  aspect-ratio: 16 / 9;
+  display: grid;
+  place-items: center;
+  margin-bottom: 16px;
+  font-family: var(--font-barlow-condensed), "Barlow Condensed", Impact, sans-serif;
+  font-size: clamp(2rem, 6vw, 3.25rem);
+  font-weight: 700;
+  text-transform: uppercase;
+  background: linear-gradient(145deg, rgba(168, 116, 255, 0.35), rgba(255, 92, 168, 0.22));
+}
+
+.dialogNote {
+  margin: 0;
+  color: var(--muted);
+  font-size: 16px;
+}
+
+.dialogActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+/* Desktop horizontal mode (applied ONLY when >=1024px AND full motion) */
+.pinned .storyViewport {
+  position: relative;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  cursor: grab;
+}
+
+.pinned .dragging {
+  cursor: grabbing;
+  user-select: none;
+}
+
+.pinned .storyTrack {
+  flex-direction: row;
+  height: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.pinned .storyTrack::-webkit-scrollbar {
+  display: none;
+}
+
+.pinned .panel {
+  height: 100%;
+  min-height: 0;
+  padding: clamp(110px, 15vh, 160px) clamp(32px, 5vw, 76px) 108px;
+  border-bottom: 0;
+  border-right: 1px solid rgba(201, 195, 234, 0.12);
+  overflow-x: hidden;
+  overflow-y: auto;
+  justify-content: safe center;
+  scrollbar-width: none;
+}
+
+.pinned .panel::-webkit-scrollbar {
+  display: none;
+}
+
+.pinned .panelOpening {
+  width: 100vw;
+}
+
+.pinned .panelXenia {
+  width: 82vw;
+}
+
+.pinned .panelPict {
+  width: 82vw;
+}
+
+.pinned .panelEditions {
+  width: 100vw;
+}
+
+.pinned .panelTeam {
+  width: 82vw;
+}
+
+.pinned .panelNext {
+  width: 100vw;
+}
+
+.pinned .panelContent {
+  max-width: 46%;
+}
+
+.pinned .editionsContent {
+  max-width: 31%;
+}
+
+.pinned .panelOpening .panelContent {
+  width: 42%;
+  max-width: 600px;
+  margin-left: auto;
+  margin-right: 3%;
+}
+
+.pinned .panelNext .panelContent {
+  max-width: 46%;
+}
+
+.pinned .title {
+  font-size: clamp(4rem, 7.2vw, 8rem);
+}
+
+.pinned .scrollCueArrow {
+  animation-name: bobHorizontal;
+}
+
+.pinned .panelPhoto {
+  position: absolute;
+  right: 7%;
+  top: 20%;
+  width: 42%;
+  height: 58%;
+  margin-top: 0;
+}
+
+.pinned .editionGrid {
+  position: absolute;
+  left: 38%;
+  right: 4%;
+  top: 17%;
+  width: auto;
+  height: 66%;
+  margin-top: 0;
+  transform: rotate(-2deg);
+}
+
+.pinned .crew {
+  position: absolute;
+  right: 7%;
+  top: 22%;
+  width: 38%;
+  height: 52%;
+  margin-top: 0;
+}
+
+.pinned .mobileRoute {
+  display: none;
+}
+
+.pinned .routeUi {
+  position: absolute;
+  z-index: 5;
+  left: var(--gutter);
+  right: var(--gutter);
+  bottom: 28px;
+  height: 55px;
+  display: flex;
+  align-items: center;
+}
+
+/* Reduced motion safety net (ABOUT-6) */
+.reduced .scrollCueArrow,
+.reduced .panelPhoto::after,
+.reduced .routeStopPulse::before {
+  animation: none;
+}
+
+.reduced .char,
+.reduced .wipe,
+.reduced .card,
+.reduced .cardFace,
+.reduced .tint,
+.reduced .ctaLink,
+.reduced .editionTile {
+  transition-duration: 0.01ms;
+}
+
+.reduced .charHidden {
+  transform: none;
+}
+
+.reduced .wipe {
+  display: none;
+}
+
+.reduced .cardHidden {
+  opacity: 1;
+}
+
+.reduced .glow {
+  display: none;
+}
+
+/* ============================================================================
+   About 11.0 Enhancements (scoped to .aboutPage, consistent with Navbar & PRD)
+   ============================================================================ */
+
+/* Slide 1: Flying pink plane & X27 parachute drops */
+.flightLayer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.plane {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: clamp(220px, 30vw, 480px);
+  opacity: 0;
+}
+
+.planeImg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.dropCrate {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: clamp(46px, 5vw, 72px);
+  height: auto;
+  opacity: 0;
+}
+
+/* Slide 1: Opening Xenia / PICT CSI collage */
+.openingPhoto {
+  position: relative;
+  width: min(100%, 420px);
+  margin: 0 auto 24px;
+  aspect-ratio: 1109 / 1200;
+  z-index: 1;
+}
+
+.openingPhotoImg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.pinned .openingPhoto {
+  position: absolute;
+  left: max(4%, calc(26% - 35vh * 1109 / 1200));
+  top: 15%;
+  width: auto;
+  height: 70%;
+  margin: 0;
+  transform: rotate(-2deg);
+}
+
+/* Slide 2: Angled Vice-City mission chips + cutout artwork */
+.missionChip {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 0 20px;
+  border: 1px solid rgba(85, 217, 255, 0.45);
+  border-radius: 5px;
+  background: linear-gradient(135deg, rgba(16, 19, 38, 0.94), rgba(23, 19, 43, 0.94));
+  color: var(--text);
+  cursor: pointer;
+  font-family: var(--font-barlow), "Barlow", sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05), 0 8px 22px rgba(0, 0, 0, 0.35);
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+  transition: transform 0.22s ease, border-color 0.22s ease, background 0.22s ease, box-shadow 0.22s ease;
+}
+
+.missionChip:hover {
+  transform: translateY(-3px) scale(1.02);
+  border-color: var(--pink);
+  box-shadow: 0 10px 26px rgba(255, 92, 168, 0.28);
+}
+
+.missionChipActive {
+  color: #ffffff;
+  border-color: var(--pink);
+  background: linear-gradient(120deg, #ff3d91 0%, #a874ff 56%, #4d6bff 100%);
+  box-shadow: 0 0 24px rgba(255, 92, 168, 0.4), 0 9px 25px rgba(0, 0, 0, 0.4);
+  transform: translateY(-2px);
+}
+
+.xeniaArtwork {
+  position: relative;
+  width: 100%;
+  height: clamp(250px, 56vw, 380px);
+  margin-top: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1;
+}
+
+.pinned .xeniaArtwork {
+  position: absolute;
+  right: 6%;
+  top: 18%;
+  width: 42%;
+  height: 62%;
+  margin-top: 0;
+}
+
+.modeArt {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 22px 28px rgba(5, 3, 13, 0.6));
+  animation: artArrive 0.55s var(--ease) both;
+}
+
+.modeArtEverything {
+  transform: scale(0.9);
+}
+
+.modeArtTechnical {
+  transform: scale(1.04);
+}
+
+.modeArtNontechnical {
+  transform: scale(0.98);
+}
+
+@keyframes artArrive {
+  from {
+    opacity: 0;
+    translate: 0 18px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+/* Slide 3: Reserved PICT CSI group photo box */
+.pictImageBox {
+  display: grid;
+  place-items: center;
+  border: 2px dashed rgba(201, 195, 234, 0.42);
+  background: linear-gradient(145deg, rgba(22, 23, 45, 0.85), rgba(11, 12, 26, 0.94));
+  box-shadow: 0 24px 72px rgba(0, 0, 0, 0.48);
+}
+
+.pictImageBox::before,
+.pictImageBox::after {
+  display: none;
+}
+
+.pictImageLabel {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  text-align: center;
+  color: var(--muted);
+  letter-spacing: 0.1em;
+}
+
+.pictImageLabel span {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border: 1px solid rgba(255, 92, 168, 0.55);
+  border-radius: 50%;
+  font-size: 30px;
+  line-height: 1;
+  color: var(--text);
+}
+
+.pictImageLabel strong {
+  font-family: var(--font-barlow-condensed), "Barlow Condensed", sans-serif;
+  font-size: 20px;
+  letter-spacing: 0.08em;
+  color: var(--text);
+}
+
+.pictImageLabel small {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* Slide 4: Flip-in popup animation */
+.dialog[open] {
+  animation: boxIn 0.35s ease-out both;
+}
+
+.dialog[open]::backdrop {
+  animation: fadeIn 0.35s ease-out both;
+}
+
+.dialog[open] .shot {
+  animation: shotIn 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes boxIn {
+  from {
+    background-color: transparent;
+    border-top-color: transparent;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes shotIn {
+  from {
+    opacity: 0;
+    transform: perspective(900px) rotateY(-65deg) scale(0.65);
+  }
+}
+
+/* Slide 5: Refined dark team cards matching About 11.0 */
+.cardFace {
+  background: #100b18;
+  border-top: 3px solid var(--pink);
+  color: #f7f2f7;
+  font-family: var(--font-barlow), "Barlow", Arial, sans-serif;
+  font-size: clamp(15px, 1.45vw, 21px);
+  font-weight: 500;
+}
+
+.cardBack {
+  background: #16172d;
+  color: var(--active);
+}
+
+/* Slide 6: Floating Python code terminal */
+.dev {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  margin-top: 40px;
+  animation: devFloat 6s ease-in-out infinite;
+  z-index: 2;
+}
+
+.pinned .dev {
+  position: absolute;
+  right: 6%;
+  top: 25%;
+  width: 39%;
+  max-width: 540px;
+  margin-top: 0;
+}
+
+.term {
+  background: #100b18;
+  border: 1px solid rgba(168, 116, 255, 0.45);
+  border-top: 3px solid var(--pink);
+  border-radius: 10px;
+  box-shadow: 0 0 60px rgba(168, 116, 255, 0.24);
+  overflow: hidden;
+}
+
+.termHeader {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.termHeader i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--pink);
+}
+
+.termHeader i:nth-child(2) {
+  background: var(--violet);
+}
+
+.termHeader i:nth-child(3) {
+  background: var(--blue);
+}
+
+.termHeader span {
+  margin-left: 8px;
+}
+
+.termBody {
+  margin: 0;
+  padding: 18px;
+  min-height: 14em;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: clamp(12.5px, 1.15vw, 15.5px);
+  line-height: 1.7;
+  color: #d8ccff;
+  white-space: pre-wrap;
+}
+
+.termBody::after {
+  content: "▌";
+  color: var(--pink);
+  animation: blinkCursor 1s steps(1) infinite;
+}
+
+.devGlyph {
+  position: absolute;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: clamp(22px, 2.2vw, 32px);
+  font-weight: 700;
+  color: var(--pink);
+  text-shadow: 0 0 16px rgba(255, 92, 168, 0.7);
+  animation: devFloat 4s ease-in-out infinite;
+}
+
+.devGlyph:nth-child(1) {
+  left: -12px;
+  top: -38px;
+}
+
+.devGlyph:nth-child(2) {
+  right: 4%;
+  top: -36px;
+  color: #a9d8ff;
+  animation-delay: -1.5s;
+}
+
+.devGlyph:nth-child(3) {
+  right: 12px;
+  bottom: -28px;
+  color: #c7b2ff;
+  animation-delay: -2.5s;
+}
+
+@keyframes devFloat {
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes blinkCursor {
+  50% {
+    opacity: 0;
+  }
+}
+
+.reduced .modeArt,
+.reduced .dev,
+.reduced .devGlyph,
+.reduced .termBody::after,
+.reduced .dialog[open],
+.reduced .dialog[open]::backdrop,
+.reduced .dialog[open] .shot {
+  animation: none;
+}
+
+.reduced .missionChip {
+  transition-duration: 0.01ms;
+}
+
+.reduced .flightLayer {
+  display: none;
+}
+
+@media (max-width: 639px) {
+  .aboutPage {
+    font-size: 16px;
+  }
+
+  .panel {
+    min-height: 560px;
+    padding-top: 84px;
+    padding-bottom: 64px;
+  }
+
+  .panelPhoto {
+    height: 200px;
+  }
+
+  .editionGrid {
+    height: 230px;
+    gap: 6px;
+  }
+
+  .editionLabel {
+    font-size: 14px;
+  }
+
+  .ctaLink {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scrollCueArrow,
+  .panelPhoto::after,
+  .routeStopPulse::before {
+    animation: none;
+  }
+
+  .charHidden {
+    transform: none;
+  }
+
+  .wipe {
+    display: none;
+  }
+
+  .cardHidden {
+    opacity: 1;
+  }
+
+  .glow {
+    display: none;
+  }
+}

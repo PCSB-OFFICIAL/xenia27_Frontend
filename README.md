@@ -1,36 +1,69 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# XENIA'27 — Frontend
+
+Official frontend repository for **PCSB / CSI XENIA'27**.
+
+## Tech Stack
+- **Next.js 16** (App Router)
+- **React 19**
+- **JavaScript** (`.js` / `.jsx`)
+- **Tailwind CSS v4**
+- **ESLint**
+
+> Requires **Node.js >= 20.19** (or **>= 24**).
 
 ## Getting Started
 
-First, run the development server:
-
 ```bash
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+### Available Scripts
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start local development server |
+| `npm run lint` | Check code with ESLint |
+| `npm run build` | Verify production build |
+| `npm run start` | Run the production build locally |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Project Structure
 
-## Learn More
+```text
+public/
+  images/            # Static images (reference as /images/<file>)
+src/
+  app/               # Pages and routes (e.g. src/app/about/page.js)
+  components/        # Reusable UI components (e.g. src/components/Navbar.jsx)
+```
 
-To learn more about Next.js, take a look at the following resources:
+- Use `@/` imports for files under `src/` (e.g. `import Navbar from "@/components/Navbar"`).
+- Put images in `public/images/` and render them with `next/image`.
+- Use `next/link` (`<Link href="...">`) for internal page navigation.
+- Add `"use client";` at the top of a component only if it uses hooks or browser events.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Contributing & PR Workflow
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+1. Pull the latest `main` and create a new branch:
+   ```bash
+   git checkout main
+   git pull origin main
+   git checkout -b feat/<component-name>
+   ```
+2. Build your component in JavaScript (`.js`/`.jsx`) using Tailwind CSS (or a `*.module.css` file). Check both **desktop and mobile** layouts.
+3. **Avoid editing shared files** (`src/app/layout.js`, `src/app/globals.css`, `next.config.mjs`, `package.json`, `package-lock.json`, `AGENTS.md`) without coordinating first.
+4. Make sure both checks pass before pushing:
+   ```bash
+   npm run lint
+   npm run build
+   ```
+5. Push your branch and open a **Pull Request** targeting `main` with a short description and **desktop + mobile screenshots** (or a short screen recording).
+6. Address any review comments on the same branch.
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Before Opening a PR
+- [ ] Only files related to your task are changed (no `index.html`, unused assets, or `.env` files)
+- [ ] No new dependencies added without approval
+- [ ] `npm run lint` and `npm run build` pass cleanly
+- [ ] Tested on desktop and mobile viewports
+- [ ] Screenshots or recording attached to the PR
