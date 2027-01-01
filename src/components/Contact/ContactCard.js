@@ -76,7 +76,9 @@ export default function ContactCard({ event, index }) {
             <BadgePersonSvg />
           </span>
         </div>
-        <h2 className={styles.eventTitle}>{event.title}</h2>
+        <h2 className={styles.eventTitle} data-text={event.title}>
+          {event.title}
+        </h2>
       </div>
 
       <div className={styles.contactDetails}>
@@ -109,7 +111,7 @@ export default function ContactCard({ event, index }) {
                 <span className={`${styles.inlineIcon} ${styles.inlineIconCall}`} aria-hidden="true">
                   <PhoneIcon />
                 </span>
-                <span>{contact.phone}</span>
+                <span className={styles.phoneNumber}>{contact.phone}</span>
               </a>
             </PhoneAction>
           );
