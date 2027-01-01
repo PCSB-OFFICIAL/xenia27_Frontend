@@ -10,6 +10,7 @@ const NAV_ITEMS = [
   { id: "home", index: "01", label: "Home", href: "/" },
   { id: "about", index: "02", label: "About Us", href: "/about" },
   { id: "contact", index: "03", label: "Contact Us", href: "/contact" },
+  { id: "login", index: "04", label: "Login", href: "/login" },
 ];
 
 function normalizePath(path) {

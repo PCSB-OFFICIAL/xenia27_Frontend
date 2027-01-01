@@ -39,11 +39,11 @@ function subscribeMotionPref(onChange) {
   const mql = window.matchMedia(REDUCED_QUERY);
   mql.addEventListener("change", onChange);
   window.addEventListener("storage", onChange);
-  window.addEventListener("xenia:motion-change", onChange);
+  window.addEventListener("xenia-motion-change", onChange);
   return () => {
     mql.removeEventListener("change", onChange);
     window.removeEventListener("storage", onChange);
-    window.removeEventListener("xenia:motion-change", onChange);
+    window.removeEventListener("xenia-motion-change", onChange);
   };
 }
 
