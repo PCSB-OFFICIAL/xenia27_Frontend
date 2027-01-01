@@ -1,5 +1,6 @@
 import { Barlow, Barlow_Condensed, Geist, Geist_Mono } from "next/font/google";
 import Navbar from "@/components/Navbar";
+import PageTransition from "@/components/PageTransition/PageTransition";
 import "./globals.css";
 
 // layout
@@ -41,6 +42,7 @@ export default function RootLayout({ children }) {
     >
       <body className="min-h-full flex flex-col">
         <Navbar />
+        <PageTransition />
         <div id="main-content" tabIndex={-1} className="flex flex-1 flex-col outline-none">
           {children}
         </div>

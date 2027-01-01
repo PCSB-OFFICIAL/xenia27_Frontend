@@ -1,0 +1,27 @@
+.cover {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background-color: #0b0c1a;
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity;
+}
+
+.cover[data-phase="in"] {
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity 0.25s ease-out;
+}
+
+.cover[data-phase="out"] {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease-in;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cover {
+    display: none;
+  }
+}
