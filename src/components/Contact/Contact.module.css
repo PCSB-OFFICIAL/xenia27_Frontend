@@ -49,12 +49,12 @@
   box-sizing: border-box;
 }
 
-.page a {
+.page :where(a) {
   color: inherit;
   text-decoration: none;
 }
 
-.page button {
+.page :where(button) {
   font: inherit;
   color: inherit;
   background: none;
@@ -447,12 +447,12 @@
 
 .phoneRow:first-child:hover,
 .phoneRow:first-child:focus-within {
-  background: linear-gradient(to top, rgba(255, 255, 255, 0.05) 0 30px, transparent 30px);
+  background: linear-gradient(to top, rgba(255, 255, 255, 0.05) 0 28px, transparent 28px);
 }
 
 .phoneRow:nth-child(2):hover,
 .phoneRow:nth-child(2):focus-within {
-  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 0 30px, transparent 30px);
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 0 28px, transparent 28px);
 }
 
 /* Fallback subtle highlight if a card ever has 3+ phone rows */
@@ -481,17 +481,26 @@
 }
 
 .isCopied {
-  background-color: rgba(255, 92, 168, 0.12);
+  background-color: rgba(168, 116, 255, 0.14);
+}
+
+.phoneRow:first-child.isCopied {
+  background: linear-gradient(to top, rgba(168, 116, 255, 0.14) 0 28px, transparent 28px);
+}
+
+.phoneRow:nth-child(2).isCopied {
+  background: linear-gradient(to bottom, rgba(168, 116, 255, 0.14) 0 28px, transparent 28px);
 }
 
 .personMeta {
   display: inline-flex;
   align-items: center;
   gap: 5px;
+  height: 22px;
   flex-shrink: 0;
   font-size: clamp(14px, min(1.12vw, 2.05vh), 16px);
   font-weight: 500;
-  line-height: 1.2;
+  line-height: 1;
   color: var(--text-primary);
 }
 
@@ -515,11 +524,11 @@
 .rowDash {
   display: inline-flex;
   align-items: center;
-  min-height: 22px;
+  height: 22px;
   flex-shrink: 0;
   color: var(--text-muted);
   font-size: 14px;
-  line-height: 1.2;
+  line-height: 1;
   user-select: none;
 }
 
@@ -531,7 +540,7 @@
   padding: 0 2px;
   font-size: clamp(14px, min(1.12vw, 2.05vh), 16px);
   font-weight: 400;
-  line-height: 1.2;
+  line-height: 22px;
   letter-spacing: 0.01em;
   font-variant-numeric: tabular-nums;
   color: var(--text-primary);
@@ -558,34 +567,60 @@
   outline-offset: -2px;
 }
 
-/* Copy button: revealed on desktop hover/focus; hidden on touch devices */
+/* Copy button: sleek transparent ghost badge fitted cleanly inside the 28px row band */
 .copyBtn {
+  position: relative;
   margin-left: auto;
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 5px 8px;
+  justify-content: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 9px;
   font-family: var(--font-body);
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 600;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.09em;
   text-transform: uppercase;
   line-height: 1;
-  color: var(--text-primary);
-  background-color: rgba(255, 92, 168, 0.16);
-  border: 1px solid rgba(255, 157, 205, 0.45);
-  border-radius: 2px;
+  color: rgba(255, 255, 255, 0.86);
+  background: transparent;
+  border: 1px solid rgba(255, 157, 205, 0.36);
+  border-radius: 3px;
+  overflow: hidden;
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
   opacity: 0;
   visibility: hidden;
   transform: translateX(6px);
   transition:
     opacity 0.2s var(--ease-rockstar),
-    transform 0.22s var(--ease-rockstar),
+    transform 0.24s var(--ease-rockstar),
     visibility 0.2s ease,
-    background-color 0.2s ease,
-    border-color 0.2s ease,
-    color 0.2s ease;
+    background 0.26s ease,
+    border-color 0.24s ease,
+    box-shadow 0.28s var(--ease-rockstar),
+    color 0.22s ease;
+}
+
+/* Diagonal glossy shimmer sweep on hover */
+.copyBtn::before {
+  content: "";
+  position: absolute;
+  top: -20%;
+  left: -75%;
+  width: 48%;
+  height: 140%;
+  background: linear-gradient(
+    115deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.38) 50%,
+    transparent 100%
+  );
+  transform: skewX(-22deg) translateX(0);
+  pointer-events: none;
+  transition: transform 0.55s var(--ease-rockstar);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -599,24 +634,60 @@
 }
 
 .copyBtn:hover {
-  background-color: var(--badge-pink);
-  border-color: var(--badge-pink);
   color: #ffffff;
+  background: linear-gradient(135deg, rgba(255, 92, 168, 0.24), rgba(168, 116, 255, 0.26));
+  border-color: var(--card-top-accent);
+  box-shadow:
+    0 0 12px rgba(255, 92, 168, 0.4),
+    0 0 22px rgba(168, 116, 255, 0.24),
+    inset 0 0 8px rgba(255, 157, 205, 0.16);
+  transform: translateY(-1px) scale(1.03);
+}
+
+.copyBtn:hover::before {
+  transform: skewX(-22deg) translateX(460%);
+}
+
+.copyBtn:active {
+  transform: scale(0.95);
+  box-shadow: 0 0 8px rgba(255, 92, 168, 0.35);
 }
 
 .copyBtnCopied {
   opacity: 1;
   visibility: visible;
   transform: translateX(0);
-  background-color: var(--badge-purple);
-  border-color: var(--badge-purple);
   color: #ffffff;
+  background: linear-gradient(135deg, rgba(168, 116, 255, 0.26), rgba(255, 92, 168, 0.18));
+  border-color: var(--badge-purple);
+  box-shadow:
+    0 0 14px rgba(168, 116, 255, 0.42),
+    inset 0 0 8px rgba(168, 116, 255, 0.2);
 }
 
 .copyBtnIcon {
+  position: relative;
+  z-index: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  transition: color 0.22s ease, transform 0.24s var(--ease-rockstar);
+}
+
+.copyBtnIcon svg {
+  width: 11px;
+  height: 11px;
+}
+
+.copyBtnLabel {
+  position: relative;
+  z-index: 1;
+}
+
+.copyBtn:hover .copyBtnIcon,
+.copyBtnCopied .copyBtnIcon {
+  color: var(--card-top-accent);
+  transform: scale(1.12);
 }
 
 @media (hover: none) and (pointer: coarse) {
@@ -740,7 +811,9 @@
   }
 
   .copyBtn {
-    padding: 5px;
+    width: 22px;
+    height: 22px;
+    padding: 0;
   }
 }
 
