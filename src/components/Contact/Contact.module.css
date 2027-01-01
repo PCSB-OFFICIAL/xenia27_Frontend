@@ -15,6 +15,9 @@
   --badge-purple: #a874ff;
   --badge-cutout: #1c1f2f;
   --focus-ring: #a874ff;
+  --ink: currentColor;
+  --ink-2: #ff4fd8;
+  --ink-3: #4ff8ff;
   --text-primary: #ffffff;
   --text-muted: rgba(255, 255, 255, 0.62);
   --text-subtle: rgba(255, 255, 255, 0.82);
@@ -129,7 +132,7 @@
   flex-direction: column;
   justify-content: center;
   width: 100%;
-  padding: clamp(12px, 2.2vh, 28px) clamp(16px, 4vw, 48px) clamp(14px, 2.4vh, 32px);
+  padding: clamp(6px, 1.2vh, 14px) clamp(16px, 4vw, 48px) clamp(14px, 2.4vh, 32px);
 }
 
 .contactContainer {
@@ -140,21 +143,33 @@
 
 .headingWrap {
   text-align: center;
-  margin-bottom: clamp(12px, 2.4vh, 28px);
+  margin-bottom: clamp(18px, 3.6vh, 42px);
 }
 
+/* 14 Deep-Type — extruded 3D block letters rocking on their axis */
 .contactTitle {
+  display: inline-block;
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: clamp(34px, min(4.8vw, 6vh), 60px);
-  line-height: 1;
-  letter-spacing: 0.02em;
+  font-size: clamp(40px, min(5.8vw, 7.6vh), 76px);
+  line-height: 1.1;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--text-primary);
-  text-shadow: 0 6px 26px rgba(0, 0, 0, 0.8);
+  color: var(--ink);
+  text-shadow:
+    1px 1px 0 color-mix(in srgb, var(--ink-2) 80%, #000),
+    2px 2px 0 color-mix(in srgb, var(--ink-2) 70%, #000),
+    3px 3px 0 color-mix(in srgb, var(--ink-2) 60%, #000),
+    4px 4px 0 color-mix(in srgb, var(--ink-2) 50%, #000),
+    5px 5px 0 color-mix(in srgb, var(--ink-2) 40%, #000),
+    6px 6px 0 color-mix(in srgb, var(--ink-2) 30%, #000),
+    7px 7px 12px rgba(0, 0, 0, 0.5);
+  will-change: transform;
   opacity: 0;
-  transform: translateY(18px);
-  animation: fadeSlideUp 0.7s var(--ease-rockstar) 0.1s forwards;
+  translate: 0 18px;
+  animation:
+    fadeSlideIn 0.7s var(--ease-rockstar) 0.1s forwards,
+    fxExtrude 3s ease-in-out infinite;
 }
 
 /* Touch-only helper text so desktop remains identical to reference */
@@ -769,18 +784,16 @@
   z-index: 60;
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  padding: 12px 18px;
-  background-color: var(--card-bg-solid);
-  border: 1px solid rgba(255, 157, 205, 0.35);
-  border-top: 3px solid var(--card-top-accent);
+  justify-content: center;
+  padding: 0;
+  background: transparent;
+  border: 0;
   color: var(--text-primary);
   font-family: var(--font-body);
   font-size: 14px;
   font-weight: 500;
   letter-spacing: 0.02em;
   white-space: nowrap;
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
   pointer-events: none;
   opacity: 0;
   transform: translate(-50%, 16px);
@@ -794,11 +807,25 @@
   transform: translate(-50%, 0);
 }
 
-.copyToastIcon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--card-top-accent);
+/* 21 Pop-Riot — letters leap with a hard comic-book drop shadow */
+.fxPop {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(22px, 2.4vw, 30px);
+  line-height: 1.1;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.75));
+}
+
+.fxPop b {
+  font-weight: inherit;
+  display: inline-block;
+}
+
+.fxPopActive b {
+  animation: fxPop 1.5s cubic-bezier(0.3, 1.6, 0.4, 1) infinite;
+  animation-delay: calc(var(--i) * 0.09s);
 }
 
 /* ============================================================================
@@ -834,7 +861,7 @@
   }
 
   .contactTitle {
-    font-size: clamp(40px, 11.5vw, 54px);
+    font-size: clamp(44px, 12.5vw, 60px);
   }
 
   .card {
@@ -863,7 +890,7 @@
 
   .copyToast {
     bottom: 20px;
-    padding: 11px 16px;
+    padding: 0;
     font-size: 13.5px;
     max-width: calc(100vw - 32px);
   }
@@ -889,6 +916,36 @@
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@keyframes fadeSlideIn {
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes fxExtrude {
+  0%,
+  100% {
+    transform: rotate(-3.5deg) translateY(2px);
+  }
+  50% {
+    transform: rotate(3.5deg) translateY(-4px);
+  }
+}
+
+@keyframes fxPop {
+  0%,
+  55%,
+  100% {
+    transform: translateY(0);
+    text-shadow: 0 0 0 var(--ink-2);
+  }
+  25% {
+    transform: translateY(-12px) rotate(-4deg);
+    text-shadow: 0 12px 0 var(--ink-2);
   }
 }
 

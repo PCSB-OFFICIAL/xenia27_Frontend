@@ -93,7 +93,7 @@ export function PhoneAction({ phone, eventTitle, contactLabel, children }) {
   async function handleCopy() {
     const ok = await copyToClipboard(phone);
     if (!ok) {
-      emitToast("Could not copy number");
+      emitToast({ badge: "", detail: "Could not copy number" });
       return;
     }
 
@@ -102,7 +102,7 @@ export function PhoneAction({ phone, eventTitle, contactLabel, children }) {
     }
 
     setIsCopied(true);
-    emitToast(`Copied ${phone} (${eventTitle})`);
+    emitToast({ badge: "Number COPIED !", detail: "" });
 
     clearTimeout(resetTimerRef.current);
     resetTimerRef.current = setTimeout(() => {
@@ -221,13 +221,22 @@ export function EmailLink({ href, email, subject, className, ariaLabel, children
 }
 
 export function CopyToastHost() {
-  const [message, setMessage] = useState("");
+  const [toast, setToast] = useState({ id: 0, badge: "", detail: "" });
   const [isVisible, setIsVisible] = useState(false);
   const timerRef = useRef(null);
 
   useEffect(() => {
     function handleToast(event) {
-      setMessage(event.detail);
+      const payload =
+        typeof event.detail === "string"
+          ? { badge: "", detail: event.detail }
+          : event.detail;
+
+      setToast((prev) => ({
+        id: prev.id + 1,
+        badge: payload.badge || "",
+        detail: payload.detail || "",
+      }));
       setIsVisible(true);
       clearTimeout(timerRef.current);
       timerRef.current = setTimeout(() => {
@@ -249,18 +258,22 @@ export function CopyToastHost() {
       aria-live="polite"
       aria-atomic="true"
     >
-      <span className={styles.copyToastIcon} aria-hidden="true">
-        <svg viewBox="0 0 20 20" width="16" height="16" fill="none">
-          <path
-            d="M4.5 10.5L8.25 14.25L15.75 6.25"
-            stroke="currentColor"
-            strokeWidth="2.4"
-            strokeLinecap="square"
-            strokeLinejoin="miter"
-          />
-        </svg>
-      </span>
-      <span>{message || "Copied to clipboard"}</span>
+      {toast.badge ? (
+        <span
+          key={toast.id}
+          className={`${styles.fxPop} ${isVisible ? styles.fxPopActive : ""}`}
+          role="img"
+          aria-label={toast.badge}
+        >
+          {Array.from(toast.badge).map((char, idx) => (
+            <b key={idx} aria-hidden="true" style={{ "--i": idx }}>
+              {char === " " ? "\u00A0" : char}
+            </b>
+          ))}
+        </span>
+      ) : toast.detail ? (
+        <span>{toast.detail}</span>
+      ) : null}
     </div>
   );
 }
