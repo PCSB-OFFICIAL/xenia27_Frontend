@@ -1,34 +1,28 @@
 /* ============================================================================
    XENIA '27 CONTACT US — CSS MODULE
-   Colors & 28deg background grid matched directly from the reference (1440x900).
+   Dimmed Vice City map flyover behind high-contrast condensed contact cards.
    Display font: Barlow Condensed (loaded via next/font/google in src/app/contact/layout.js).
    ============================================================================ */
 
 .page {
   --bg-solid: #0b0c1a;
-  --grid-line: #20253a;
-  --grid-angle: 28deg;
-  --grid-cell-w: 152px;
-  --grid-cell-h: 211px;
-  --grid-line-v: 4px;
-  --grid-line-h: 3px;
   --card-bg-solid: #1a1d2d;
-  --card-bg: rgba(28, 31, 47, 0.90);
+  --card-bg: rgba(22, 25, 41, 0.93);
   --card-bg-hover-solid: #1e2236;
-  --card-bg-hover: rgba(30, 34, 54, 0.94);
+  --card-bg-hover: rgba(28, 32, 52, 0.96);
   --card-top-accent: #ff9dcd;
   --badge-pink: #ff5ca8;
   --badge-purple: #a874ff;
   --badge-cutout: #1c1f2f;
   --focus-ring: #a874ff;
   --text-primary: #ffffff;
-  --text-muted: rgba(255, 255, 255, 0.56);
-  --text-subtle: rgba(255, 255, 255, 0.78);
+  --text-muted: rgba(255, 255, 255, 0.62);
+  --text-subtle: rgba(255, 255, 255, 0.82);
 
   --font-display: var(--font-barlow-condensed), "Barlow Condensed", "Arial Narrow", sans-serif;
   --font-body: var(--font-barlow), "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
 
-  --container-max: 1248px;
+  --container-max: 1100px;
   --card-top-bar: 3px;
   --ease-rockstar: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-snap: cubic-bezier(0.16, 1, 0.3, 1);
@@ -74,36 +68,53 @@
 }
 
 /* ============================================================================
-   ANIMATED DIAGONAL BACKGROUND GRID
-   Exact reference geometry: 28deg clockwise tilt, 152px x 211px cells,
-   4px rails / 3px crossbars in #20253a over #0b0c1a.
-   Drifts seamlessly along the tilted 28deg rail direction.
+   HELICOPTER MAP BACKGROUND
+   Slow aerial orbit with subtle 3D pitch & banking roll over /contact-map.jpg.
+   Heavily dimmed & vignetted so the cards remain the immediate focal point.
    ============================================================================ */
 
-.bgGrid {
+.bgMap {
   position: fixed;
   inset: 0;
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
   background-color: var(--bg-solid);
+  perspective: 1100px;
 }
 
-.bgGridPlane {
+.bgMapPlane {
   position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 240vmax;
-  height: 240vmax;
-  background-image:
-    linear-gradient(to right, var(--grid-line) var(--grid-line-v), transparent var(--grid-line-v)),
-    linear-gradient(to bottom, var(--grid-line) var(--grid-line-h), transparent var(--grid-line-h));
-  background-size: var(--grid-cell-w) var(--grid-cell-h);
+  inset: -30%;
+  background-image: url("/contact-map.jpg");
+  background-size: cover;
   background-position: center center;
-  transform: translate(-50%, -50%) rotate(var(--grid-angle)) translate3d(0, 0, 0);
+  background-repeat: no-repeat;
+  filter: brightness(0.66) contrast(1.10) saturate(0.68);
+  transform-origin: center center;
+  transform: translate3d(-3%, -3%, 0) rotateX(13deg) rotateZ(-2deg) scale(1.16);
   will-change: transform;
   backface-visibility: hidden;
-  animation: gridDrift 18s linear infinite;
+  animation: helicopterFlyover 48s linear infinite;
+}
+
+.bgMapOverlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse 78% 72% at 50% 52%,
+      rgba(11, 12, 26, 0.22) 0%,
+      rgba(11, 12, 26, 0.44) 62%,
+      rgba(11, 12, 26, 0.70) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(11, 12, 26, 0.40) 0%,
+      rgba(11, 12, 26, 0.14) 48%,
+      rgba(11, 12, 26, 0.48) 100%
+    );
 }
 
 /* ============================================================================
@@ -118,7 +129,7 @@
   flex-direction: column;
   justify-content: center;
   width: 100%;
-  padding: clamp(10px, 2vh, 32px) clamp(16px, 4vw, 48px) clamp(12px, 2.2vh, 36px);
+  padding: clamp(12px, 2.2vh, 28px) clamp(16px, 4vw, 48px) clamp(14px, 2.4vh, 32px);
 }
 
 .contactContainer {
@@ -129,17 +140,18 @@
 
 .headingWrap {
   text-align: center;
-  margin-bottom: clamp(10px, 2.2vh, 34px);
+  margin-bottom: clamp(12px, 2.4vh, 28px);
 }
 
 .contactTitle {
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: clamp(34px, min(5vw, 6.2vh), 64px);
+  font-size: clamp(34px, min(4.8vw, 6vh), 60px);
   line-height: 1;
   letter-spacing: 0.02em;
   text-transform: uppercase;
   color: var(--text-primary);
+  text-shadow: 0 6px 26px rgba(0, 0, 0, 0.8);
   opacity: 0;
   transform: translateY(18px);
   animation: fadeSlideUp 0.7s var(--ease-rockstar) 0.1s forwards;
@@ -148,11 +160,12 @@
 /* Touch-only helper text so desktop remains identical to reference */
 .mobileHint {
   display: none;
-  margin-top: 10px;
+  margin-top: 8px;
   font-size: 12.5px;
   font-weight: 500;
   letter-spacing: 0.04em;
   color: var(--text-muted);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
   opacity: 0;
   animation: fadeSlideUp 0.6s var(--ease-rockstar) 0.24s forwards;
 }
@@ -165,7 +178,7 @@
 
 /* ============================================================================
    RESPONSIVE CARD GRID
-   - Desktop / Laptop (>= 1024px): 3 columns (3x3 layout)
+   - Desktop / Laptop (>= 1024px): 3 columns (condensed 3x3 cluster over map)
    - Tablet (641px - 1023px): 2 columns
    - Mobile (<= 640px): 1 column
    ============================================================================ */
@@ -173,27 +186,29 @@
 .contactGrid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(10px, 1.8vh, 22px) clamp(16px, 1.8vw, 24px);
+  gap: clamp(10px, 1.8vh, 18px) clamp(14px, 1.6vw, 20px);
   align-items: stretch;
 }
 
 @media (max-width: 1023px) {
   .contactGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 20px;
+    gap: 16px;
   }
 }
 
 @media (max-width: 640px) {
   .contactGrid {
     grid-template-columns: 1fr;
-    gap: 18px;
+    gap: 14px;
+    max-width: 440px;
+    margin: 0 auto;
   }
 }
 
 /* ============================================================================
    EVENT CARD
-   Sharp editorial corners, translucent #1a1d2d surface, 3px #ff9dcd top bar
+   High-contrast condensed card popping cleanly above the dimmed map flyover
    ============================================================================ */
 
 .card {
@@ -202,8 +217,13 @@
   flex-direction: column;
   justify-content: flex-start;
   min-height: 0;
-  padding: clamp(10px, 1.5vh, 15px) clamp(14px, 1.3vw, 18px) clamp(6px, 1vh, 10px) clamp(14px, 1.25vw, 17px);
+  padding: clamp(9px, 1.35vh, 13px) clamp(12px, 1.15vw, 15px) clamp(6px, 0.9vh, 9px);
   background-color: var(--card-bg);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 0;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55);
   overflow: hidden;
   scroll-margin-top: 24px;
   /* Entrance animation uses `translate` so hover `transform` never conflicts */
@@ -291,10 +311,10 @@
   z-index: 2;
   display: flex;
   align-items: center;
-  gap: clamp(10px, 0.95vw, 13px);
+  gap: clamp(8px, 0.8vw, 11px);
   min-height: calc(var(--badge-size) + var(--badge-offset-y));
   margin-bottom: 0;
-  --badge-size: clamp(30px, 4.3vh, 40px);
+  --badge-size: clamp(26px, 3.8vh, 34px);
   --badge-offset-x: calc(var(--badge-size) * 0.85);
   --badge-offset-y: calc(var(--badge-size) * 0.15);
 }
@@ -352,8 +372,8 @@
 .eventTitle {
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: clamp(21px, min(2.05vw, 3.3vh), 29px);
-  line-height: 1.05;
+  font-size: clamp(18px, min(1.75vw, 2.7vh), 24px);
+  line-height: 1.04;
   letter-spacing: 0.02em;
   text-transform: uppercase;
   color: var(--text-primary);
@@ -469,7 +489,7 @@
   align-items: center;
   gap: 5px;
   flex-shrink: 0;
-  font-size: clamp(15px, min(1.25vw, 2.3vh), 18px);
+  font-size: clamp(14px, min(1.12vw, 2.05vh), 16px);
   font-weight: 500;
   line-height: 1.2;
   color: var(--text-primary);
@@ -484,8 +504,8 @@
 }
 
 .inlineIcon svg {
-  width: 15px;
-  height: 15px;
+  width: 14px;
+  height: 14px;
 }
 
 .inlineIconCall {
@@ -498,7 +518,7 @@
   min-height: 22px;
   flex-shrink: 0;
   color: var(--text-muted);
-  font-size: 15px;
+  font-size: 14px;
   line-height: 1.2;
   user-select: none;
 }
@@ -509,7 +529,7 @@
   gap: 5px;
   min-height: 40px;
   padding: 0 2px;
-  font-size: clamp(15px, min(1.25vw, 2.3vh), 18px);
+  font-size: clamp(14px, min(1.12vw, 2.05vh), 16px);
   font-weight: 400;
   line-height: 1.2;
   letter-spacing: 0.01em;
@@ -616,7 +636,7 @@
   margin-top: 2px;
   padding: 2px 4px 2px 2px;
   margin-left: -2px;
-  font-size: clamp(14.5px, min(1.18vw, 2.15vh), 17px);
+  font-size: clamp(13px, min(1.02vw, 1.9vh), 14.5px);
   font-weight: 400;
   line-height: 1.25;
   color: var(--text-subtle);
@@ -746,26 +766,26 @@
 
   .card {
     min-height: 0;
-    padding: 14px 16px 10px;
+    padding: 12px 14px 9px;
   }
 
   .cardHeader {
-    --badge-size: 38px;
-    gap: 12px;
+    --badge-size: 32px;
+    gap: 10px;
     margin-bottom: 0;
   }
 
   .eventTitle {
-    font-size: 27px;
+    font-size: 22px;
   }
 
   .personMeta,
   .phoneLink {
-    font-size: 16.5px;
+    font-size: 15px;
   }
 
   .emailLink {
-    font-size: 15.5px;
+    font-size: 14px;
   }
 
   .copyToast {
@@ -830,18 +850,31 @@
   }
 }
 
-@keyframes gridDrift {
-  from {
-    transform: translate(-50%, -50%) rotate(var(--grid-angle)) translate3d(0, 0, 0);
+/* Smooth continuous aerial orbit resembling a helicopter gliding over the map */
+@keyframes helicopterFlyover {
+  0% {
+    transform: translate3d(-3%, -3%, 0) rotateX(13deg) rotateZ(-2deg) scale(1.16);
   }
-  to {
-    transform: translate(-50%, -50%) rotate(var(--grid-angle)) translate3d(0, var(--grid-cell-h), 0);
+  20% {
+    transform: translate3d(2.5%, -4.5%, 0) rotateX(11deg) rotateZ(0.6deg) scale(1.22);
+  }
+  40% {
+    transform: translate3d(4.5%, 0.5%, 0) rotateX(13.5deg) rotateZ(2deg) scale(1.25);
+  }
+  60% {
+    transform: translate3d(1%, 4.5%, 0) rotateX(15deg) rotateZ(1.4deg) scale(1.20);
+  }
+  80% {
+    transform: translate3d(-4.5%, 2%, 0) rotateX(12.5deg) rotateZ(-1.4deg) scale(1.24);
+  }
+  100% {
+    transform: translate3d(-3%, -3%, 0) rotateX(13deg) rotateZ(-2deg) scale(1.16);
   }
 }
 
 /* Accessibility: respect reduced-motion preference */
 @media (prefers-reduced-motion: reduce) {
-  .bgGridPlane {
+  .bgMapPlane {
     animation: none !important;
   }
 
