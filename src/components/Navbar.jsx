@@ -199,7 +199,7 @@ export default function Navbar({
               alt={logoAlt}
               width={160}
               height={48}
-              priority
+              loading="eager"
               className={styles.logoImg}
             />
           ) : (

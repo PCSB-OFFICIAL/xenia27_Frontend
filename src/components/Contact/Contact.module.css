@@ -1,34 +1,31 @@
 /* ============================================================================
    XENIA '27 CONTACT US — CSS MODULE
-   Colors & 28deg background grid matched directly from the reference (1440x900).
-   Display font: Barlow Condensed (loaded via next/font/google in src/app/layout.js).
+   Dimmed Vice City map flyover behind high-contrast condensed contact cards.
+   Display font: Barlow Condensed (loaded via next/font/google in src/app/contact/layout.js).
    ============================================================================ */
 
 .page {
   --bg-solid: #0b0c1a;
-  --grid-line: #20253a;
-  --grid-angle: 28deg;
-  --grid-cell-w: 152px;
-  --grid-cell-h: 211px;
-  --grid-line-v: 4px;
-  --grid-line-h: 3px;
   --card-bg-solid: #1a1d2d;
-  --card-bg: rgba(28, 31, 47, 0.90);
+  --card-bg: rgba(22, 25, 41, 0.93);
   --card-bg-hover-solid: #1e2236;
-  --card-bg-hover: rgba(30, 34, 54, 0.94);
+  --card-bg-hover: rgba(28, 32, 52, 0.96);
   --card-top-accent: #ff9dcd;
   --badge-pink: #ff5ca8;
   --badge-purple: #a874ff;
   --badge-cutout: #1c1f2f;
   --focus-ring: #a874ff;
+  --ink: currentColor;
+  --ink-2: #ff4fd8;
+  --ink-3: #4ff8ff;
   --text-primary: #ffffff;
-  --text-muted: rgba(255, 255, 255, 0.56);
-  --text-subtle: rgba(255, 255, 255, 0.78);
+  --text-muted: rgba(255, 255, 255, 0.62);
+  --text-subtle: rgba(255, 255, 255, 0.82);
 
   --font-display: var(--font-barlow-condensed), "Barlow Condensed", "Arial Narrow", sans-serif;
   --font-body: var(--font-barlow), "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
 
-  --container-max: 1248px;
+  --container-max: 1100px;
   --card-top-bar: 3px;
   --ease-rockstar: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-snap: cubic-bezier(0.16, 1, 0.3, 1);
@@ -55,12 +52,12 @@
   box-sizing: border-box;
 }
 
-.page a {
+.page :where(a) {
   color: inherit;
   text-decoration: none;
 }
 
-.page button {
+.page :where(button) {
   font: inherit;
   color: inherit;
   background: none;
@@ -74,36 +71,53 @@
 }
 
 /* ============================================================================
-   ANIMATED DIAGONAL BACKGROUND GRID
-   Exact reference geometry: 28deg clockwise tilt, 152px x 211px cells,
-   4px rails / 3px crossbars in #20253a over #0b0c1a.
-   Drifts seamlessly along the tilted 28deg rail direction.
+   HELICOPTER MAP BACKGROUND
+   Slow aerial orbit with subtle 3D pitch & banking roll over /images/contact-map.jpg.
+   Heavily dimmed & vignetted so the cards remain the immediate focal point.
    ============================================================================ */
 
-.bgGrid {
+.bgMap {
   position: fixed;
   inset: 0;
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
   background-color: var(--bg-solid);
+  perspective: 1100px;
 }
 
-.bgGridPlane {
+.bgMapPlane {
   position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 240vmax;
-  height: 240vmax;
-  background-image:
-    linear-gradient(to right, var(--grid-line) var(--grid-line-v), transparent var(--grid-line-v)),
-    linear-gradient(to bottom, var(--grid-line) var(--grid-line-h), transparent var(--grid-line-h));
-  background-size: var(--grid-cell-w) var(--grid-cell-h);
+  inset: -30%;
+  background-image: url("/images/contact-map.jpg");
+  background-size: cover;
   background-position: center center;
-  transform: translate(-50%, -50%) rotate(var(--grid-angle)) translate3d(0, 0, 0);
+  background-repeat: no-repeat;
+  filter: brightness(0.66) contrast(1.10) saturate(0.68);
+  transform-origin: center center;
+  transform: translate3d(-3%, -3%, 0) rotateX(13deg) rotateZ(-2deg) scale(1.16);
   will-change: transform;
   backface-visibility: hidden;
-  animation: gridDrift 18s linear infinite;
+  animation: helicopterFlyover 48s linear infinite;
+}
+
+.bgMapOverlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse 78% 72% at 50% 52%,
+      rgba(11, 12, 26, 0.22) 0%,
+      rgba(11, 12, 26, 0.44) 62%,
+      rgba(11, 12, 26, 0.70) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(11, 12, 26, 0.40) 0%,
+      rgba(11, 12, 26, 0.14) 48%,
+      rgba(11, 12, 26, 0.48) 100%
+    );
 }
 
 /* ============================================================================
@@ -118,7 +132,7 @@
   flex-direction: column;
   justify-content: center;
   width: 100%;
-  padding: clamp(10px, 2vh, 32px) clamp(16px, 4vw, 48px) clamp(12px, 2.2vh, 36px);
+  padding: clamp(6px, 1.2vh, 14px) clamp(16px, 4vw, 48px) clamp(14px, 2.4vh, 32px);
 }
 
 .contactContainer {
@@ -129,30 +143,44 @@
 
 .headingWrap {
   text-align: center;
-  margin-bottom: clamp(10px, 2.2vh, 34px);
+  margin-bottom: clamp(18px, 3.6vh, 42px);
 }
 
+/* 14 Deep-Type — extruded 3D block letters rocking on their axis */
 .contactTitle {
+  display: inline-block;
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: clamp(34px, min(5vw, 6.2vh), 64px);
-  line-height: 1;
-  letter-spacing: 0.02em;
+  font-size: clamp(40px, min(5.8vw, 7.6vh), 76px);
+  line-height: 1.1;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--text-primary);
+  color: var(--ink);
+  text-shadow:
+    1px 1px 0 color-mix(in srgb, var(--ink-2) 80%, #000),
+    2px 2px 0 color-mix(in srgb, var(--ink-2) 70%, #000),
+    3px 3px 0 color-mix(in srgb, var(--ink-2) 60%, #000),
+    4px 4px 0 color-mix(in srgb, var(--ink-2) 50%, #000),
+    5px 5px 0 color-mix(in srgb, var(--ink-2) 40%, #000),
+    6px 6px 0 color-mix(in srgb, var(--ink-2) 30%, #000),
+    7px 7px 12px rgba(0, 0, 0, 0.5);
+  will-change: transform;
   opacity: 0;
-  transform: translateY(18px);
-  animation: fadeSlideUp 0.7s var(--ease-rockstar) 0.1s forwards;
+  translate: 0 18px;
+  animation:
+    fadeSlideIn 0.7s var(--ease-rockstar) 0.1s forwards,
+    fxExtrude 3s ease-in-out infinite;
 }
 
 /* Touch-only helper text so desktop remains identical to reference */
 .mobileHint {
   display: none;
-  margin-top: 10px;
+  margin-top: 8px;
   font-size: 12.5px;
   font-weight: 500;
   letter-spacing: 0.04em;
   color: var(--text-muted);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
   opacity: 0;
   animation: fadeSlideUp 0.6s var(--ease-rockstar) 0.24s forwards;
 }
@@ -165,7 +193,7 @@
 
 /* ============================================================================
    RESPONSIVE CARD GRID
-   - Desktop / Laptop (>= 1024px): 3 columns (3x3 layout)
+   - Desktop / Laptop (>= 1024px): 3 columns (condensed 3x3 cluster over map)
    - Tablet (641px - 1023px): 2 columns
    - Mobile (<= 640px): 1 column
    ============================================================================ */
@@ -173,27 +201,29 @@
 .contactGrid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(10px, 1.8vh, 22px) clamp(16px, 1.8vw, 24px);
+  gap: clamp(10px, 1.8vh, 18px) clamp(14px, 1.6vw, 20px);
   align-items: stretch;
 }
 
 @media (max-width: 1023px) {
   .contactGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 20px;
+    gap: 16px;
   }
 }
 
 @media (max-width: 640px) {
   .contactGrid {
     grid-template-columns: 1fr;
-    gap: 18px;
+    gap: 14px;
+    max-width: 440px;
+    margin: 0 auto;
   }
 }
 
 /* ============================================================================
    EVENT CARD
-   Sharp editorial corners, translucent #1a1d2d surface, 3px #ff9dcd top bar
+   High-contrast condensed card popping cleanly above the dimmed map flyover
    ============================================================================ */
 
 .card {
@@ -202,8 +232,13 @@
   flex-direction: column;
   justify-content: flex-start;
   min-height: 0;
-  padding: clamp(10px, 1.5vh, 15px) clamp(14px, 1.3vw, 18px) clamp(6px, 1vh, 10px) clamp(14px, 1.25vw, 17px);
+  padding: clamp(9px, 1.35vh, 13px) clamp(12px, 1.15vw, 15px) clamp(6px, 0.9vh, 9px);
   background-color: var(--card-bg);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 0;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55);
   overflow: hidden;
   scroll-margin-top: 24px;
   /* Entrance animation uses `translate` so hover `transform` never conflicts */
@@ -291,10 +326,10 @@
   z-index: 2;
   display: flex;
   align-items: center;
-  gap: clamp(10px, 0.95vw, 13px);
+  gap: clamp(8px, 0.8vw, 11px);
   min-height: calc(var(--badge-size) + var(--badge-offset-y));
   margin-bottom: 0;
-  --badge-size: clamp(30px, 4.3vh, 40px);
+  --badge-size: clamp(26px, 3.8vh, 34px);
   --badge-offset-x: calc(var(--badge-size) * 0.85);
   --badge-offset-y: calc(var(--badge-size) * 0.15);
 }
@@ -349,16 +384,45 @@
   height: 100%;
 }
 
+/* 02 Glitchcore — RGB channel-split glitch on card hover (keeps existing font) */
 .eventTitle {
+  position: relative;
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: clamp(21px, min(2.05vw, 3.3vh), 29px);
-  line-height: 1.05;
+  font-size: clamp(18px, min(1.75vw, 2.7vh), 24px);
+  line-height: 1.04;
   letter-spacing: 0.02em;
   text-transform: uppercase;
   color: var(--text-primary);
   overflow-wrap: break-word;
   word-break: normal;
+}
+
+.eventTitle::before,
+.eventTitle::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.eventTitle::before {
+  color: var(--ink-2);
+  clip-path: inset(0 0 55% 0);
+}
+
+.eventTitle::after {
+  color: var(--ink-3);
+  clip-path: inset(45% 0 0 0);
+}
+
+.card:hover .eventTitle::before {
+  animation: fxGlitchA 2.6s steps(1) infinite;
+}
+
+.card:hover .eventTitle::after {
+  animation: fxGlitchB 2.6s steps(1) infinite;
 }
 
 /* ============================================================================
@@ -427,12 +491,12 @@
 
 .phoneRow:first-child:hover,
 .phoneRow:first-child:focus-within {
-  background: linear-gradient(to top, rgba(255, 255, 255, 0.05) 0 30px, transparent 30px);
+  background: linear-gradient(to top, rgba(255, 255, 255, 0.05) 0 28px, transparent 28px);
 }
 
 .phoneRow:nth-child(2):hover,
 .phoneRow:nth-child(2):focus-within {
-  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 0 30px, transparent 30px);
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 0 28px, transparent 28px);
 }
 
 /* Fallback subtle highlight if a card ever has 3+ phone rows */
@@ -461,17 +525,38 @@
 }
 
 .isCopied {
-  background-color: rgba(255, 92, 168, 0.12);
+  background-color: rgba(168, 116, 255, 0.14);
+}
+
+.phoneRow:first-child.isCopied {
+  background: linear-gradient(to top, rgba(168, 116, 255, 0.14) 0 28px, transparent 28px);
+}
+
+.phoneRow:nth-child(2).isCopied {
+  background: linear-gradient(to bottom, rgba(168, 116, 255, 0.14) 0 28px, transparent 28px);
+}
+
+/* 28 Hi-Liter — marker pen paints across the copied number only (keeps existing font) */
+.isCopied .phoneNumber {
+  background: linear-gradient(
+      100deg,
+      color-mix(in srgb, var(--ink-2) 85%, transparent),
+      color-mix(in srgb, var(--ink-2) 60%, transparent)
+    )
+    no-repeat 0 62%;
+  background-size: 0% 46%;
+  animation: fxMarker 1.8s ease-in-out 1 forwards;
 }
 
 .personMeta {
   display: inline-flex;
   align-items: center;
   gap: 5px;
+  height: 22px;
   flex-shrink: 0;
-  font-size: clamp(15px, min(1.25vw, 2.3vh), 18px);
+  font-size: clamp(14px, min(1.12vw, 2.05vh), 16px);
   font-weight: 500;
-  line-height: 1.2;
+  line-height: 1;
   color: var(--text-primary);
 }
 
@@ -484,8 +569,8 @@
 }
 
 .inlineIcon svg {
-  width: 15px;
-  height: 15px;
+  width: 14px;
+  height: 14px;
 }
 
 .inlineIconCall {
@@ -495,11 +580,11 @@
 .rowDash {
   display: inline-flex;
   align-items: center;
-  min-height: 22px;
+  height: 22px;
   flex-shrink: 0;
   color: var(--text-muted);
-  font-size: 15px;
-  line-height: 1.2;
+  font-size: 14px;
+  line-height: 1;
   user-select: none;
 }
 
@@ -509,9 +594,9 @@
   gap: 5px;
   min-height: 40px;
   padding: 0 2px;
-  font-size: clamp(15px, min(1.25vw, 2.3vh), 18px);
+  font-size: clamp(14px, min(1.12vw, 2.05vh), 16px);
   font-weight: 400;
-  line-height: 1.2;
+  line-height: 22px;
   letter-spacing: 0.01em;
   font-variant-numeric: tabular-nums;
   color: var(--text-primary);
@@ -538,34 +623,60 @@
   outline-offset: -2px;
 }
 
-/* Copy button: revealed on desktop hover/focus; hidden on touch devices */
+/* Copy button: sleek transparent ghost badge fitted cleanly inside the 28px row band */
 .copyBtn {
+  position: relative;
   margin-left: auto;
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 5px 8px;
+  justify-content: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 9px;
   font-family: var(--font-body);
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 600;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.09em;
   text-transform: uppercase;
   line-height: 1;
-  color: var(--text-primary);
-  background-color: rgba(255, 92, 168, 0.16);
-  border: 1px solid rgba(255, 157, 205, 0.45);
-  border-radius: 2px;
+  color: rgba(255, 255, 255, 0.86);
+  background: transparent;
+  border: 1px solid rgba(255, 157, 205, 0.36);
+  border-radius: 3px;
+  overflow: hidden;
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
   opacity: 0;
   visibility: hidden;
   transform: translateX(6px);
   transition:
     opacity 0.2s var(--ease-rockstar),
-    transform 0.22s var(--ease-rockstar),
+    transform 0.24s var(--ease-rockstar),
     visibility 0.2s ease,
-    background-color 0.2s ease,
-    border-color 0.2s ease,
-    color 0.2s ease;
+    background 0.26s ease,
+    border-color 0.24s ease,
+    box-shadow 0.28s var(--ease-rockstar),
+    color 0.22s ease;
+}
+
+/* Diagonal glossy shimmer sweep on hover */
+.copyBtn::before {
+  content: "";
+  position: absolute;
+  top: -20%;
+  left: -75%;
+  width: 48%;
+  height: 140%;
+  background: linear-gradient(
+    115deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.38) 50%,
+    transparent 100%
+  );
+  transform: skewX(-22deg) translateX(0);
+  pointer-events: none;
+  transition: transform 0.55s var(--ease-rockstar);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -579,24 +690,60 @@
 }
 
 .copyBtn:hover {
-  background-color: var(--badge-pink);
-  border-color: var(--badge-pink);
   color: #ffffff;
+  background: linear-gradient(135deg, rgba(255, 92, 168, 0.24), rgba(168, 116, 255, 0.26));
+  border-color: var(--card-top-accent);
+  box-shadow:
+    0 0 12px rgba(255, 92, 168, 0.4),
+    0 0 22px rgba(168, 116, 255, 0.24),
+    inset 0 0 8px rgba(255, 157, 205, 0.16);
+  transform: translateY(-1px) scale(1.03);
+}
+
+.copyBtn:hover::before {
+  transform: skewX(-22deg) translateX(460%);
+}
+
+.copyBtn:active {
+  transform: scale(0.95);
+  box-shadow: 0 0 8px rgba(255, 92, 168, 0.35);
 }
 
 .copyBtnCopied {
   opacity: 1;
   visibility: visible;
   transform: translateX(0);
-  background-color: var(--badge-purple);
-  border-color: var(--badge-purple);
   color: #ffffff;
+  background: linear-gradient(135deg, rgba(168, 116, 255, 0.26), rgba(255, 92, 168, 0.18));
+  border-color: var(--badge-purple);
+  box-shadow:
+    0 0 14px rgba(168, 116, 255, 0.42),
+    inset 0 0 8px rgba(168, 116, 255, 0.2);
 }
 
 .copyBtnIcon {
+  position: relative;
+  z-index: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  transition: color 0.22s ease, transform 0.24s var(--ease-rockstar);
+}
+
+.copyBtnIcon svg {
+  width: 11px;
+  height: 11px;
+}
+
+.copyBtnLabel {
+  position: relative;
+  z-index: 1;
+}
+
+.copyBtn:hover .copyBtnIcon,
+.copyBtnCopied .copyBtnIcon {
+  color: var(--card-top-accent);
+  transform: scale(1.12);
 }
 
 @media (hover: none) and (pointer: coarse) {
@@ -616,7 +763,7 @@
   margin-top: 2px;
   padding: 2px 4px 2px 2px;
   margin-left: -2px;
-  font-size: clamp(14.5px, min(1.18vw, 2.15vh), 17px);
+  font-size: clamp(13px, min(1.02vw, 1.9vh), 14.5px);
   font-weight: 400;
   line-height: 1.25;
   color: var(--text-subtle);
@@ -678,18 +825,16 @@
   z-index: 60;
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  padding: 12px 18px;
-  background-color: var(--card-bg-solid);
-  border: 1px solid rgba(255, 157, 205, 0.35);
-  border-top: 3px solid var(--card-top-accent);
+  justify-content: center;
+  padding: 0;
+  background: transparent;
+  border: 0;
   color: var(--text-primary);
   font-family: var(--font-body);
   font-size: 14px;
   font-weight: 500;
   letter-spacing: 0.02em;
   white-space: nowrap;
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
   pointer-events: none;
   opacity: 0;
   transform: translate(-50%, 16px);
@@ -703,11 +848,25 @@
   transform: translate(-50%, 0);
 }
 
-.copyToastIcon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--card-top-accent);
+/* 21 Pop-Riot — letters leap with a hard comic-book drop shadow */
+.fxPop {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(22px, 2.4vw, 30px);
+  line-height: 1.1;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.75));
+}
+
+.fxPop b {
+  font-weight: inherit;
+  display: inline-block;
+}
+
+.fxPopActive b {
+  animation: fxPop 1.5s cubic-bezier(0.3, 1.6, 0.4, 1) infinite;
+  animation-delay: calc(var(--i) * 0.09s);
 }
 
 /* ============================================================================
@@ -720,7 +879,9 @@
   }
 
   .copyBtn {
-    padding: 5px;
+    width: 22px;
+    height: 22px;
+    padding: 0;
   }
 }
 
@@ -741,36 +902,36 @@
   }
 
   .contactTitle {
-    font-size: clamp(40px, 11.5vw, 54px);
+    font-size: clamp(44px, 12.5vw, 60px);
   }
 
   .card {
     min-height: 0;
-    padding: 14px 16px 10px;
+    padding: 12px 14px 9px;
   }
 
   .cardHeader {
-    --badge-size: 38px;
-    gap: 12px;
+    --badge-size: 32px;
+    gap: 10px;
     margin-bottom: 0;
   }
 
   .eventTitle {
-    font-size: 27px;
+    font-size: 22px;
   }
 
   .personMeta,
   .phoneLink {
-    font-size: 16.5px;
+    font-size: 15px;
   }
 
   .emailLink {
-    font-size: 15.5px;
+    font-size: 14px;
   }
 
   .copyToast {
     bottom: 20px;
-    padding: 11px 16px;
+    padding: 0;
     font-size: 13.5px;
     max-width: calc(100vw - 32px);
   }
@@ -796,6 +957,106 @@
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@keyframes fadeSlideIn {
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes fxExtrude {
+  0%,
+  100% {
+    transform: rotate(-3.5deg) translateY(2px);
+  }
+  50% {
+    transform: rotate(3.5deg) translateY(-4px);
+  }
+}
+
+@keyframes fxPop {
+  0%,
+  55%,
+  100% {
+    transform: translateY(0);
+    text-shadow: 0 0 0 var(--ink-2);
+  }
+  25% {
+    transform: translateY(-12px) rotate(-4deg);
+    text-shadow: 0 12px 0 var(--ink-2);
+  }
+}
+
+@keyframes fxMarker {
+  0% {
+    background-size: 0% 46%;
+    background-position: 0 62%;
+  }
+  38%,
+  62% {
+    background-size: 100% 46%;
+    background-position: 0 62%;
+  }
+  100% {
+    background-size: 0% 46%;
+    background-position: 100% 62%;
+  }
+}
+
+@keyframes fxGlitchA {
+  0%,
+  12%,
+  20%,
+  55%,
+  100% {
+    transform: translate(0);
+    opacity: 0;
+  }
+  13% {
+    transform: translate(-5px, -2px);
+    opacity: 0.9;
+  }
+  16% {
+    transform: translate(4px, 1px);
+    opacity: 0.9;
+  }
+  48% {
+    transform: translate(-3px, 2px);
+    opacity: 0.9;
+  }
+  51% {
+    transform: translate(2px, -1px);
+    opacity: 0.9;
+  }
+}
+
+@keyframes fxGlitchB {
+  0%,
+  14%,
+  22%,
+  60%,
+  100% {
+    transform: translate(0);
+    opacity: 0;
+  }
+  15% {
+    transform: translate(5px, 2px);
+    opacity: 0.9;
+  }
+  18% {
+    transform: translate(-4px, -1px);
+    opacity: 0.9;
+  }
+  52% {
+    transform: translate(3px, -2px);
+    opacity: 0.9;
+  }
+  56% {
+    transform: translate(-2px, 1px);
+    opacity: 0.9;
   }
 }
 
@@ -830,18 +1091,31 @@
   }
 }
 
-@keyframes gridDrift {
-  from {
-    transform: translate(-50%, -50%) rotate(var(--grid-angle)) translate3d(0, 0, 0);
+/* Smooth continuous aerial orbit resembling a helicopter gliding over the map */
+@keyframes helicopterFlyover {
+  0% {
+    transform: translate3d(-3%, -3%, 0) rotateX(13deg) rotateZ(-2deg) scale(1.16);
   }
-  to {
-    transform: translate(-50%, -50%) rotate(var(--grid-angle)) translate3d(0, var(--grid-cell-h), 0);
+  20% {
+    transform: translate3d(2.5%, -4.5%, 0) rotateX(11deg) rotateZ(0.6deg) scale(1.22);
+  }
+  40% {
+    transform: translate3d(4.5%, 0.5%, 0) rotateX(13.5deg) rotateZ(2deg) scale(1.25);
+  }
+  60% {
+    transform: translate3d(1%, 4.5%, 0) rotateX(15deg) rotateZ(1.4deg) scale(1.20);
+  }
+  80% {
+    transform: translate3d(-4.5%, 2%, 0) rotateX(12.5deg) rotateZ(-1.4deg) scale(1.24);
+  }
+  100% {
+    transform: translate3d(-3%, -3%, 0) rotateX(13deg) rotateZ(-2deg) scale(1.16);
   }
 }
 
 /* Accessibility: respect reduced-motion preference */
 @media (prefers-reduced-motion: reduce) {
-  .bgGridPlane {
+  .bgMapPlane {
     animation: none !important;
   }
 

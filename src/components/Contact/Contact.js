@@ -8,9 +8,10 @@ export default function Contact({ events = [] }) {
 
   return (
     <div className={styles.page}>
-      {/* Animated 28deg diagonal background grid */}
-      <div className={styles.bgGrid} aria-hidden="true">
-        <div className={styles.bgGridPlane} />
+      {/* Animated overhead helicopter map background */}
+      <div className={styles.bgMap} aria-hidden="true">
+        <div className={styles.bgMapPlane} />
+        <div className={styles.bgMapOverlay} />
       </div>
 
       <main className={styles.contactSection} id="contactSection">
