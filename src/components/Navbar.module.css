@@ -38,8 +38,8 @@
     var(--xenia-gold) 100%
   );
 
-  --xenia-font-display: 'Barlow Condensed', system-ui, sans-serif;
-  --xenia-font-sans: 'Barlow', system-ui, -apple-system, sans-serif;
+  --xenia-font-display: var(--font-barlow-condensed), 'Barlow Condensed', system-ui, sans-serif;
+  --xenia-font-sans: var(--font-barlow), 'Barlow', system-ui, -apple-system, sans-serif;
 
   --xenia-nav-height: clamp(4.5rem, 8vw, 6.25rem);
   --xenia-pad-x: clamp(1.25rem, 4.5vw, 4rem);
@@ -66,7 +66,7 @@
   border-radius: 999px;
   background: #ff2e93;
   color: #ffffff;
-  font-family: 'Barlow', system-ui, sans-serif;
+  font-family: var(--font-barlow), 'Barlow', system-ui, sans-serif;
   font-size: 0.82rem;
   font-weight: 700;
   letter-spacing: 0.08em;
