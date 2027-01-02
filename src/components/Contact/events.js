@@ -20,7 +20,7 @@ export const PAGE_CONFIG = {
 export const EVENTS = [
   {
     id: "vice-city-labs",
-    title: "Vice City Labs",
+    title: "Code Heist",
     contacts: [
       { name: "name", phone: "+91 00000 00000" },
       { name: "name", phone: "+91 00000 00000" },
@@ -29,7 +29,7 @@ export const EVENTS = [
   },
   {
     id: "coded-chaos",
-    title: "Coded Chaos",
+    title: "Algo wars",
     contacts: [
       { name: "name", phone: "+91 00000 00000" },
       { name: "name", phone: "+91 00000 00000" },
@@ -38,7 +38,7 @@ export const EVENTS = [
   },
   {
     id: "career-heist",
-    title: "Career Heist",
+    title: "Career Hustle",
     contacts: [
       { name: "name", phone: "+91 00000 00000" },
       { name: "name", phone: "+91 00000 00000" },
@@ -65,7 +65,7 @@ export const EVENTS = [
   },
   {
     id: "neon-warfare",
-    title: "Neon Warfare",
+    title: "Under Fire",
     contacts: [
       { name: "name", phone: "+91 00000 00000" },
       { name: "name", phone: "+91 00000 00000" },
@@ -74,7 +74,7 @@ export const EVENTS = [
   },
   {
     id: "the-last-clue",
-    title: "The Last Clue",
+    title: "Hidden Agenda",
     contacts: [
       { name: "name", phone: "+91 00000 00000" },
       { name: "name", phone: "+91 00000 00000" },
@@ -83,7 +83,7 @@ export const EVENTS = [
   },
   {
     id: "vice-city-spotlight",
-    title: "Vice City Spotlight",
+    title: "Vice Vibes",
     contacts: [
       { name: "name", phone: "+91 00000 00000" },
       { name: "name", phone: "+91 00000 00000" },
@@ -92,7 +92,7 @@ export const EVENTS = [
   },
   {
     id: "the-great-flag-robbery",
-    title: "The Great Flag Robbery",
+    title: "Flag Hunt",
     contacts: [
       { name: "name", phone: "+91 00000 00000" },
       { name: "name", phone: "+91 00000 00000" },
