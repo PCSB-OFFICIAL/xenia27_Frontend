@@ -47,7 +47,7 @@ export const EVENTS = [
   },
   {
     id: "empire-state-of-minds",
-    title: "Empire State of Minds",
+    title: "Idea Syndicate",
     contacts: [
       { name: "name", phone: "+91 00000 00000" },
       { name: "name", phone: "+91 00000 00000" },
